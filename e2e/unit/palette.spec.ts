@@ -58,10 +58,10 @@ test.describe("paleta negra con aurora", () => {
     });
   }
 
-  test("el negro de la página sale del tema y la plataforma monta la aurora, sin colores sueltos", () => {
+  test("el negro de la página sale del tema y la plataforma monta su fondo fijo, sin colores sueltos", () => {
     expect(css).toMatch(/--background:\s*var\(--gma-bg\)/);
     const shell = fs.readFileSync(path.join(ROOT, "components", "layout", "app-shell.tsx"), "utf8");
-    expect(shell).toMatch(/<SiteAurora/);
+    expect(shell).toMatch(/<SiteBackdrop/);
     expect(shell).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 

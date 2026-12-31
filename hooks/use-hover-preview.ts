@@ -12,7 +12,7 @@ const EXIT_MS = 130;
 const MOVE_TOLERANCE_PX = 1;
 
 interface UseHoverPreview<T extends HTMLElement> {
-  readonly anchorRef: React.RefObject<T>;
+  readonly anchorRef: React.RefObject<T | null>;
   /** Caja de la portada cuando la vista previa está abierta; `null` si no. */
   readonly anchorBox: DOMRect | null;
   /** El cursor ya salió y el panel se está desvaneciendo. */

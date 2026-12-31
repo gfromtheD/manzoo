@@ -12,6 +12,6 @@ export const metadata: Metadata = { title: "Configuración" };
  */
 export default async function SettingsPage() {
   const { data: { user } } = await getSupabaseServerClient().auth.getUser();
-  const isGuest = !user && cookies().get("gma_guest")?.value === "1";
+  const isGuest = !user && (await cookies()).get("gma_guest")?.value === "1";
   return <SettingsScreen isGuest={isGuest} />;
 }

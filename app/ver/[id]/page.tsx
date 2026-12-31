@@ -8,18 +8,21 @@ import {
 import { PlayerScreen } from "@/components/features/player/player-screen";
 
 interface Props {
-  params: { id: string };
-  searchParams: { skip?: string; t?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ skip?: string; t?: string }>;
 }
 
 export const revalidate = 3600;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const item = await getPeliculaBySlug(params.id);
   return { title: item?.title ?? "Reproduciendo" };
 }
 
-export default async function PlayerPage({ params, searchParams }: Props) {
+export default async function PlayerPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const item = await getPeliculaBySlug(params.id);
   if (!item) notFound();
 

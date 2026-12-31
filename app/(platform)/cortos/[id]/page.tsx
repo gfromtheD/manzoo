@@ -4,14 +4,17 @@ import { WorkDetailPage, workMetadata } from "@/components/features/detail/work-
 export const revalidate = 3600;
 
 interface Props {
-  params: { id: string };
-  searchParams: { valorar?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ valorar?: string }>;
 }
 
-export function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   return workMetadata(params.id);
 }
 
-export default function CortoDetailPage({ params, searchParams }: Props) {
+export default async function CortoDetailPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   return <WorkDetailPage id={params.id} section="cortos" rate={searchParams.valorar === "1"} />;
 }

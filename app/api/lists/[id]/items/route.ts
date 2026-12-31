@@ -18,7 +18,8 @@ async function prepare(request: Request, listId: string): Promise<{ peliculaId: 
 }
 
 /** Añade una obra a la lista. */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ready = await prepare(request, params.id);
   if ("response" in ready) return ready.response;
   const { count } = await listsDb().from("user_list_items").select("pelicula_id", { count: "exact", head: true }).eq("list_id", params.id);
@@ -34,7 +35,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
 }
 
 /** Quita una obra de la lista. */
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ready = await prepare(request, params.id);
   if ("response" in ready) return ready.response;
   const { error } = await listsDb().from("user_list_items").delete().eq("list_id", params.id).eq("pelicula_id", ready.peliculaId);

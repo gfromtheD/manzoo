@@ -10,7 +10,7 @@ const VISIBLE_RATIO = 0.25;
  * El hero debe ceder su tráiler (pausarlo, sin cambiar de diapositiva ni de sonido) cuando otra vista previa tiene el
  * turno, cuando sale de la pantalla al bajar o cuando la pestaña no se está viendo.
  */
-export function useHeroSuspended(ref: RefObject<HTMLElement>): boolean {
+export function useHeroSuspended(ref: RefObject<HTMLElement | null>): boolean {
   const otherHasTurn = usePreviewTurnStore((state) => state.holder !== null);
   const [isOffscreen, setIsOffscreen] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);

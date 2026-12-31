@@ -9,15 +9,17 @@ import { withCommunityScores } from "@/lib/ratings/summary-server";
 export const revalidate = 60;
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const col = await getColeccionBySlug(params.slug);
   return { title: col?.name ?? "Colección no encontrada" };
 }
 
-export default async function ColeccionPage({ params }: Props) {
+export default async function ColeccionPage(props: Props) {
+  const params = await props.params;
   const [col, films] = await Promise.all([
     getColeccionBySlug(params.slug),
     getPeliculasByColeccion(params.slug),

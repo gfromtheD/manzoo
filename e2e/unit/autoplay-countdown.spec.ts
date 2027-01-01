@@ -1,34 +1,60 @@
 import { expect, test } from "@playwright/test";
-import { AUTOPLAY_WINDOW_SECS, autoplayWindowFor, shouldTickCountdown } from "../../lib/player/autoplay-countdown";
+import {
+  CARD_MAX_SECS, CARD_MIN_SECS, CREDITS_GAP_SECS, endCountdownFor, shouldShowUpNext, shouldTickCountdown, upNextWindowFor,
+} from "../../lib/player/autoplay-countdown";
 
-test.describe("cuenta atrás hacia el siguiente título", () => {
-  test("en obras largas empieza 10 s antes del final", () => {
-    expect(autoplayWindowFor(600)).toBe(AUTOPLAY_WINDOW_SECS);
-    expect(autoplayWindowFor(70)).toBe(AUTOPLAY_WINDOW_SECS);
-  });
-
-  test("en vídeos cortos la ventana se reduce y nunca pasa del 15 % de la duración", () => {
-    expect(autoplayWindowFor(6)).toBeCloseTo(0.9, 5);
-    expect(autoplayWindowFor(30)).toBeCloseTo(4.5, 5);
-    for (const duration of [1, 6, 15, 30, 66, 120]) {
-      expect(autoplayWindowFor(duration)).toBeLessThanOrEqual(duration * 0.15 + 1e-9);
-      expect(autoplayWindowFor(duration)).toBeLessThanOrEqual(AUTOPLAY_WINDOW_SECS);
+test.describe("cuándo se propone el siguiente título", () => {
+  test("los vídeos de menos de un minuto no tienen aviso previo, solo la pantalla final", () => {
+    for (const d of [6, 15, 30, 59]) {
+      expect(upNextWindowFor(d)).toBe(0);
+      for (let t = 0; t < d; t += 0.5) expect(shouldShowUpNext(t, d)).toBe(false);
     }
   });
 
-  test("con una duración desconocida o no válida no hay ventana (no se arranca la cuenta atrás)", () => {
-    expect(autoplayWindowFor(0)).toBe(0);
-    expect(autoplayWindowFor(-5)).toBe(0);
-    expect(autoplayWindowFor(Number.NaN)).toBe(0);
-    expect(autoplayWindowFor(Number.POSITIVE_INFINITY)).toBe(0);
+  test("la ventana crece con la duración entre 5 y 30 s", () => {
+    expect(upNextWindowFor(66)).toBe(CARD_MIN_SECS);
+    expect(upNextWindowFor(300)).toBe(15);
+    expect(upNextWindowFor(2 * 3600)).toBe(CARD_MAX_SECS);
   });
 
-  test("el contador solo baja mientras el vídeo se reproduce", () => {
+  test("nunca sale en la primera mitad, aunque la obra sea corta", () => {
+    expect(shouldShowUpNext(1, 66)).toBe(false);
+    expect(shouldShowUpNext(32, 66)).toBe(false);
+    expect(shouldShowUpNext(61, 66)).toBe(true);
+  });
+
+  test("sin subtítulos sale al entrar en la ventana final y se va al volver atrás", () => {
+    const d = 1800;
+    expect(shouldShowUpNext(d - 31, d)).toBe(false);
+    expect(shouldShowUpNext(d - 29, d)).toBe(true);
+    expect(shouldShowUpNext(d - 200, d)).toBe(false);
+  });
+
+  test("con subtítulos, el fin del último diálogo adelanta el aviso a los créditos", () => {
+    const d = 5400;
+    const lastCue = 5100; // cinco minutos de créditos
+    expect(shouldShowUpNext(lastCue + 1, d, lastCue)).toBe(false);
+    expect(shouldShowUpNext(lastCue + CREDITS_GAP_SECS, d, lastCue)).toBe(true);
+    expect(shouldShowUpNext(5000, d, lastCue)).toBe(false);
+  });
+
+  test("un último subtítulo en la primera mitad no cuenta como créditos", () => {
+    expect(shouldShowUpNext(1000, 3600, 900)).toBe(false);
+  });
+
+  test("con duración no válida no sale nunca", () => {
+    for (const d of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) expect(shouldShowUpNext(100, d)).toBe(false);
+  });
+
+  test("la cuenta atrás final es de 5 s en vídeos breves y 8 s en el resto", () => {
+    expect(endCountdownFor(66)).toBe(5);
+    expect(endCountdownFor(1800)).toBe(8);
+    expect(endCountdownFor(Number.NaN)).toBe(8);
+  });
+
+  test("el contador solo baja si está en marcha y no ha llegado a cero", () => {
     expect(shouldTickCountdown(5, true)).toBe(true);
     expect(shouldTickCountdown(5, false)).toBe(false);
-  });
-
-  test("no baja si no hay cuenta atrás o ya llegó a cero", () => {
     expect(shouldTickCountdown(null, true)).toBe(false);
     expect(shouldTickCountdown(0, true)).toBe(false);
   });

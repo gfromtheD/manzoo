@@ -6,16 +6,18 @@ import { CreatorProfilePage } from "@/components/features/creator/creator-profil
 export const revalidate = 3600;
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const creator = await getCreatorBySlug(params.slug);
   if (!creator) return { title: "Creador no encontrado" };
   return { title: creator.nombre };
 }
 
-export default async function CreatorPage({ params }: Props) {
+export default async function CreatorPage(props: Props) {
+  const params = await props.params;
   const creator = await getCreatorBySlug(params.slug);
   if (!creator) notFound();
 

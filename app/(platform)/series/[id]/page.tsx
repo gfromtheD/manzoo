@@ -3,14 +3,15 @@ import { SERIES, EPISODES_BY_SERIES } from "@/lib/data/catalog";
 import { SeriesDetail } from "@/components/features/detail/series-detail";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export function generateStaticParams() {
   return SERIES.map((s) => ({ id: s.id }));
 }
 
-export default function SeriesDetailPage({ params }: Props) {
+export default async function SeriesDetailPage(props: Props) {
+  const params = await props.params;
   const series = SERIES.find((s) => s.id === params.id);
   if (!series) notFound();
 

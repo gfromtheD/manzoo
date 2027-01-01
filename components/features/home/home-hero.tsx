@@ -93,7 +93,16 @@ export function HomeHero({
       } : undefined}
       className={isOverlay ? "absolute inset-0" : "relative -mt-14 h-[clamp(32.5rem,85vh,56.25rem)] w-full touch-pan-y lg:-mt-[var(--gma-header-h)]"}
     >
-      {/* Imagen más alta que el hero (+20vh) con máscara: se desvanece hacia el resplandor ambiental */}
+      {/* Base oscura detrás de la imagen: la portada se desvanece hacia el negro de la página (SiteBackdrop). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0"
+        style={{
+          height: "calc(100% + 20vh)",
+          background: "linear-gradient(to bottom, var(--gma-bg) 0%, var(--gma-bg) 72%, transparent 100%)",
+        }}
+      />
+      {/* Imagen más alta que el hero (+20vh) con máscara: se desvanece hacia la base oscura */}
       <div
         className="absolute inset-x-0 top-0 z-0 overflow-hidden"
         style={{

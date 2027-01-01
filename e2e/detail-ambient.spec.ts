@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Cada corto o película tiene su propio fondo: el brillo de color de su portada, como en Inicio con el hero. Por eso
- * en las fichas no hay aurora (se mezclaría), y la imagen de cabecera se funde con ese brillo en vez de acabar en un
+ * Ficha de un corto o película: el contenido queda por encima del fondo fijo de la plataforma (el de «Cuco», igual en
+ * todas las secciones: ver e2e/site-backdrop.spec.ts) y la imagen de cabecera se funde con él en vez de acabar en un
  * escalón de color sólido.
  */
 test.use({ viewport: { width: 1280, height: 900 } });
@@ -13,41 +13,11 @@ async function open(page: Page, path: string) {
   await page.waitForTimeout(1200);
 }
 
-/** El brillo de la portada: capa fija a pantalla completa con la imagen muy desenfocada. */
-const ambientInfo = (page: Page) =>
-  page.evaluate(() => {
-    const layer = [...document.querySelectorAll<HTMLElement>("div[aria-hidden='true']")].find(
-      (d) => getComputedStyle(d).position === "fixed" && getComputedStyle(d).contain === "strict" && !d.hasAttribute("data-site-aurora"),
-    );
-    if (!layer) return null;
-    const img = layer.querySelector("img");
-    return { src: img?.getAttribute("src") ?? null, bg: getComputedStyle(layer).backgroundColor, z: getComputedStyle(layer).zIndex };
-  });
-
-test("la ficha de un corto tiene el brillo de su portada y no la aurora", async ({ page }) => {
-  await open(page, "/cortos/yasha-gozen");
-  await expect(page.locator("[data-site-aurora]")).toHaveCount(0);
-  const ambient = await ambientInfo(page);
-  expect(ambient).not.toBeNull();
-  expect(ambient!.bg).toBe("rgb(7, 7, 9)");
-  expect(ambient!.src, "debería usar la portada del propio corto").toMatch(/\S/);
-});
-
-test("cada título tiene un fondo propio: dos fichas distintas no comparten el brillo", async ({ page }) => {
-  await open(page, "/cortos/yasha-gozen");
-  const first = await ambientInfo(page);
-  await open(page, "/cortos/la-pelicula");
-  const second = await ambientInfo(page);
-  expect(first?.src).toBeTruthy();
-  expect(second?.src).toBeTruthy();
-  expect(second!.src).not.toBe(first!.src);
-});
-
-test("el contenido de la ficha queda por encima del brillo y sigue siendo legible", async ({ page }) => {
+test("el contenido de la ficha queda por encima del fondo y sigue siendo legible", async ({ page }) => {
   await open(page, "/cortos/yasha-gozen");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Similares" })).toBeVisible();
-  // Orden de capas: brillo (0) < contenido de la ficha (2) y el pie (1) por encima del brillo.
+  // Orden de capas: fondo (-1) < pie (1) <= contenido de la ficha (2).
   const z = await page.evaluate(() => {
     const h1 = document.querySelector("h1")!;
     let node: HTMLElement | null = h1;
@@ -75,26 +45,6 @@ test("la imagen de cabecera se funde hacia abajo (máscara), no acaba en un esca
   });
   expect(mask.mask).toMatch(/linear-gradient/);
   expect(mask.mask).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
-});
-
-test("las colecciones (no son una ficha) siguen con la aurora", async ({ page }) => {
-  await page.context().addCookies([{ name: "gma_guest", value: "1", url: `http://localhost:${process.env.E2E_PORT ?? 3000}` }]);
-  await page.goto("/cortos", { waitUntil: "load" });
-  const href = await page.locator('a[href^="/cortos/coleccion/"]').first().getAttribute("href");
-  await page.goto(href!, { waitUntil: "load" });
-  await expect(page.locator("[data-site-aurora]")).toHaveCount(1);
-});
-
-test("al entrar en una ficha desde el catálogo la aurora desaparece y aparece el brillo de la portada", async ({ page }) => {
-  await open(page, "/cortos");
-  await expect(page.locator("[data-site-aurora]")).toHaveCount(1);
-  await page.locator('a[href^="/cortos/"]:not([href*="coleccion"])').filter({ hasNot: page.locator("[data-nope]") }).evaluateAll((links) => {
-    const target = links.find((a) => /^\/cortos\/[^/]+$/.test(a.getAttribute("href") ?? "")) as HTMLElement | undefined;
-    target?.click();
-  });
-  await expect(page).toHaveURL(/\/cortos\/[^/]+$/);
-  await expect(page.locator("[data-site-aurora]")).toHaveCount(0);
-  expect(await ambientInfo(page)).not.toBeNull();
 });
 
 test.describe("la cabecera de la web en la ficha es como en Inicio: no existe hasta que se hace scroll", () => {
@@ -138,7 +88,7 @@ test.describe("la cabecera de la web en la ficha es como en Inicio: no existe ha
   }
 });
 
-test("las tarjetas de Detalles son cristal oscuro: toman un poco del color de cada portada, sin gris sólido", async ({ page }) => {
+test("las tarjetas de Detalles son cristal oscuro: toman un poco del color del fondo, sin gris sólido", async ({ page }) => {
   await open(page, "/cortos/yasha-gozen");
   const cards = page.locator("[data-detail-card]");
   expect(await cards.count()).toBeGreaterThanOrEqual(2);
@@ -150,30 +100,11 @@ test("las tarjetas de Detalles son cristal oscuro: toman un poco del color de ca
     const alpha = slash ? Number(slash[1]) : rgba ? Number(rgba[1]) : 1;
     return { background: cs.backgroundColor, alpha, blur: cs.backdropFilter, border: cs.borderTopWidth, borderColor: cs.borderTopColor };
   });
-  // Semitransparente (deja pasar el brillo de la portada), no un gris sólido.
+  // Semitransparente (deja pasar el fondo de la plataforma), no un gris sólido.
   expect(info.alpha, info.background).toBeGreaterThan(0.15);
   expect(info.alpha, info.background).toBeLessThan(0.7);
   expect(info.blur).toMatch(/blur/);
   expect(info.border).toBe("1px");
-});
-
-test("el tono de las tarjetas cambia con la portada (dos títulos, dos fondos detrás)", async ({ page }) => {
-  const sample = async (path: string) => {
-    await open(page, path);
-    return page.evaluate(() => {
-      const card = document.querySelector("[data-detail-card]") as HTMLElement;
-      const r = card.getBoundingClientRect();
-      // El color que se ve «detrás»: el del brillo de la portada en ese punto (la capa fija a pantalla completa).
-      const layer = [...document.querySelectorAll<HTMLElement>("div[aria-hidden='true']")].find((d) => getComputedStyle(d).position === "fixed" && getComputedStyle(d).contain === "strict" && !d.hasAttribute("data-site-aurora"));
-      const img = layer?.querySelector("img");
-      return { src: img?.getAttribute("src") ?? null, top: Math.round(r.top) };
-    });
-  };
-  const a = await sample("/cortos/yasha-gozen");
-  const b = await sample("/cortos/la-pelicula");
-  expect(a.src).toBeTruthy();
-  expect(b.src).toBeTruthy();
-  expect(a.src).not.toBe(b.src);
 });
 
 for (const tab of ["Valoraciones", "Comentarios"]) {

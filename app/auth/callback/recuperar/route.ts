@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   if (!code) return NextResponse.redirect(`${origin}/?error=recuperar`);
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const pending: Array<{ name: string; value: string; options: Parameters<(typeof cookieStore)["set"]>[2] }> = [];
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

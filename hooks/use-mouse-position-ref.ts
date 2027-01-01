@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 
-export function useMousePositionRef(containerRef?: RefObject<HTMLElement>) {
+export function useMousePositionRef(containerRef?: RefObject<HTMLElement | null>) {
   const positionRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {

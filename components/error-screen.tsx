@@ -125,7 +125,7 @@ function MessageDisplay({ code, title, description, buttons }: Props & { code: s
 
 function CircleAnimation() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef    = useRef<number>();
+  const rafRef    = useRef<number | undefined>(undefined);
   const stateRef  = useRef({ timer: 0, circles: [] as Circle[] });
 
   useEffect(() => {

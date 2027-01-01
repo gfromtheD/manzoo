@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { TUNNEL_EXIT_EVENT } from "@/components/ui/cylinder-tunnel-gallery";
 
@@ -22,6 +22,16 @@ const KEN_BURNS_SCALE = 1.08;
 const ARRIVAL_SCALE = 1.14;
 const ARRIVAL_S = 1.5;
 const ARRIVAL_EASE = [0.16, 1, 0.3, 1] as const;
+/** Velo de lectura del banner. "strong": para portadas, que a veces traen su propio texto o zonas claras justo donde va
+ *  el titular. "soft": para fotos ya oscuras (la de la tele), donde el fuerte taparía a las personas de la foto; el texto
+ *  se lee gracias a su sombra. */
+const BANNER_VEIL = {
+  strong: "absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(6,7,7,0.92)_0%,rgba(6,7,7,0.86)_24%,rgba(6,7,7,0.6)_42%,rgba(6,7,7,0.18)_60%,rgba(6,7,7,0)_76%),radial-gradient(ellipse_48%_62%_at_20%_52%,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_100%),linear-gradient(180deg,rgba(7,7,9,0.6)_0%,rgba(7,7,9,0)_9%,rgba(7,7,9,0)_82%,#070709_100%)] max-sm:bg-[linear-gradient(90deg,rgba(6,7,7,0.82)_0%,rgba(6,7,7,0.6)_100%),linear-gradient(180deg,rgba(7,7,9,0.6)_0%,rgba(7,7,9,0)_9%,rgba(7,7,9,0)_82%,#070709_100%)]",
+  soft: "bg-[linear-gradient(90deg,rgba(6,7,7,0.62)_0%,rgba(6,7,7,0.42)_22%,rgba(6,7,7,0.14)_42%,rgba(6,7,7,0)_58%),radial-gradient(ellipse_40%_46%_at_18%_50%,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0)_100%),linear-gradient(180deg,rgba(7,7,9,0.6)_0%,rgba(7,7,9,0)_9%,rgba(7,7,9,0)_82%,#070709_100%)] max-sm:bg-[linear-gradient(180deg,rgba(6,7,7,0.2)_0%,rgba(6,7,7,0.35)_45%,rgba(6,7,7,0.75)_80%,#070709_100%)]",
+} as const;
+
+/** Borde de arriba de una imagen bajada con `imageTop`: se funde con el negro en vez de cortar recto. */
+const TOP_EDGE_FADE = "linear-gradient(180deg, transparent 0, black 2svh)";
 
 /** Cuenta las llegadas desde el túnel (0 = ninguna todavía): cada una reinicia la entrada del fondo. */
 function useTunnelArrivals(): number {
@@ -61,16 +71,24 @@ interface LandingMessageBandProps {
   readonly variant?: "card" | "banner";
   /** Solo en el banner: imágenes de fondo que se van turnando (si no se da, usa `imageUrl`). */
   readonly imageUrls?: readonly string[];
+  /** Solo en el banner: qué parte de la imagen se conserva al recortarla (`object-position`), y en móvil. */
+  readonly focus?: string;
+  readonly mobileFocus?: string;
+  /** Solo en el banner: baja la imagen esta distancia (CSS) dejando arriba un margen oscuro, para fotos cuyo motivo
+   *  toca el borde de arriba (la tele) y que el recorte o el acercamiento cortarían. */
+  readonly imageTop?: string;
+  /** Solo en el banner: fuerza del velo de lectura (por defecto "strong"). */
+  readonly veil?: keyof typeof BANNER_VEIL;
 }
 
 /**
  * Franja con una tarjeta de imagen real del catálogo (recuadrada, con margen alrededor que deja ver el fondo de la
  * página), titular y descripción cortos sobre ella y una llamada a la acción propia.
  */
-export function LandingMessageBand({ title, description, imageUrl, imageUrls, cta, variant = "card" }: LandingMessageBandProps) {
+export function LandingMessageBand({ title, description, imageUrl, imageUrls, cta, focus, mobileFocus, imageTop, veil = "strong", variant = "card" }: LandingMessageBandProps) {
   if (variant === "banner") {
     const images = imageUrls?.length ? imageUrls : imageUrl ? [imageUrl] : [];
-    return <BannerBand title={title} description={description} images={images} cta={cta} />;
+    return <BannerBand title={title} description={description} images={images} cta={cta} focus={focus} mobileFocus={mobileFocus} imageTop={imageTop} veil={veil} />;
   }
   return (
     <section className="px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
@@ -96,7 +114,7 @@ export function LandingMessageBand({ title, description, imageUrl, imageUrls, ct
 /** Fondo del banner: las imágenes apiladas y solo una visible. Rota cada `SLIDE_MS` mientras el banner está en
  *  pantalla; con movimiento reducido cambia igual, pero sin acercamiento. Fuera de pantalla vuelve a la primera y a
  *  tamaño natural: así encaja exacta con la abertura del final del túnel del giro, que muestra esa misma imagen. */
-function BannerSlides({ images, active }: { readonly images: readonly string[]; readonly active: boolean }) {
+export function BannerSlides({ images, active, focus, mobileFocus }: { readonly images: readonly string[]; readonly active: boolean; readonly focus?: string; readonly mobileFocus?: string }) {
   const [current, setCurrent] = useState(0);
   const reducedMotion = useReducedMotion();
 
@@ -118,7 +136,9 @@ function BannerSlides({ images, active }: { readonly images: readonly string[]; 
         return (
           // eslint-disable-next-line @next/next/no-img-element
           <motion.img key={src} src={src} alt="" loading="eager" decoding="async"
-            className="absolute inset-0 h-full w-full object-cover will-change-transform"
+            className="absolute inset-0 h-full w-full object-cover will-change-transform [object-position:var(--focus)] max-sm:[object-position:var(--focus-mobile)]"
+            // el acercamiento crece desde el punto de encuadre: con la foto anclada arriba, no empuja fuera su borde de arriba
+            style={{ "--focus": focus ?? "center", "--focus-mobile": mobileFocus ?? focus ?? "center", transformOrigin: focus ?? "center" } as CSSProperties}
             initial={false}
             animate={{ opacity: isCurrent ? 1 : 0, scale: zoomed ? KEN_BURNS_SCALE : 1 }}
             transition={!active
@@ -138,7 +158,7 @@ function BannerSlides({ images, active }: { readonly images: readonly string[]; 
  * la portada, y un fundido arriba y abajo la une con el negro de la página. Va justo después del túnel del giro, así
  * que sus imágenes se cargan sin esperar.
  */
-function BannerBand({ title, description, images, cta }: Pick<LandingMessageBandProps, "title" | "description" | "cta"> & { readonly images: readonly string[] }) {
+function BannerBand({ title, description, images, cta, focus, mobileFocus, imageTop, veil = "strong" }: Pick<LandingMessageBandProps, "title" | "description" | "cta" | "focus" | "mobileFocus" | "imageTop" | "veil"> & { readonly images: readonly string[] }) {
   const ref = useRef<HTMLElement>(null);
   const shown = useInView(ref, { amount: 0.5 });
   const onScreen = useInView(ref);
@@ -149,25 +169,26 @@ function BannerBand({ title, description, images, cta }: Pick<LandingMessageBand
       {images.length > 0 && (
         // key: cada llegada vuelve a montar la entrada (en ese momento la pantalla está en negro, no se ve el cambio)
         <motion.div key={arrivals} aria-hidden="true" className="absolute inset-0 -z-20"
+          style={{ transformOrigin: focus ?? "center", ...(imageTop ? { top: imageTop, maskImage: TOP_EDGE_FADE, WebkitMaskImage: TOP_EDGE_FADE } : {}) }}
           initial={arrivals === 0 || reducedMotion ? false : { scale: ARRIVAL_SCALE }}
           animate={{ scale: 1 }}
           transition={{ duration: ARRIVAL_S, ease: ARRIVAL_EASE }}>
-          <BannerSlides images={images} active={onScreen} />
+          <BannerSlides images={images} active={onScreen} focus={focus} mobileFocus={mobileFocus} />
         </motion.div>
       )}
       {/* Velo de lectura: oscurece fuerte solo la franja izquierda donde va el texto (a veces la portada trae su propio
           texto blanco o zonas claras justo ahí) y se desvanece hacia la derecha, que queda limpia para ver la imagen.
           Una sombra suave centrada en el bloque de texto refuerza la lectura sin ensanchar la franja. En móvil el texto
           ocupa todo el ancho, así que el velo es más uniforme. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(6,7,7,0.92)_0%,rgba(6,7,7,0.86)_24%,rgba(6,7,7,0.6)_42%,rgba(6,7,7,0.18)_60%,rgba(6,7,7,0)_76%),radial-gradient(ellipse_48%_62%_at_20%_52%,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_100%),linear-gradient(180deg,rgba(7,7,9,0.6)_0%,rgba(7,7,9,0)_9%,rgba(7,7,9,0)_82%,#070709_100%)] max-sm:bg-[linear-gradient(90deg,rgba(6,7,7,0.82)_0%,rgba(6,7,7,0.6)_100%),linear-gradient(180deg,rgba(7,7,9,0.6)_0%,rgba(7,7,9,0)_9%,rgba(7,7,9,0)_82%,#070709_100%)]" />
+      <div aria-hidden="true" className={`absolute inset-0 -z-10 ${BANNER_VEIL[veil]}`} />
       <div className="relative w-full px-6 py-20 sm:px-10 sm:py-24 lg:px-16">
         <RiseIn index={0} shown={shown}>
-          <h2 className="max-w-3xl text-[clamp(2.5rem,6.2vw,5.25rem)] font-extrabold leading-[1.02] tracking-[-.045em] text-white [text-shadow:0_2px_1.5rem_rgba(0,0,0,0.45)]">
+          <h2 className="max-w-3xl text-[clamp(2.5rem,6.2vw,5.25rem)] font-extrabold leading-[1.02] tracking-[-.045em] text-white [text-shadow:0_2px_1.5rem_rgba(0,0,0,0.55),0_1px_0.25rem_rgba(0,0,0,0.35)]">
             {title}
           </h2>
         </RiseIn>
         <RiseIn index={1} shown={shown}>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#E6EAE8] [text-shadow:0_1px_0.75rem_rgba(0,0,0,0.5)] sm:text-lg">{description}</p>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#E6EAE8] [text-shadow:0_1px_0.75rem_rgba(0,0,0,0.7),0_1px_0.2rem_rgba(0,0,0,0.5)] sm:text-lg">{description}</p>
         </RiseIn>
         {/* Margen extra para que el recorte no corte el anillo de foco del botón. */}
         <RiseIn index={2} shown={shown} className="-mx-2 px-2 pb-2">

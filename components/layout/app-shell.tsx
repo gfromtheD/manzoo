@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/layout/navbar";
-import { SiteAurora } from "@/components/layout/site-aurora";
+import { SiteBackdrop } from "@/components/layout/site-backdrop";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 interface AppShellProps {
@@ -9,7 +9,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   return (
     <div data-app-shell className="flex min-h-dvh min-w-0 flex-col">
-      <SiteAurora />
+      <SiteBackdrop />
       <Navbar />
       <main className="min-w-0 flex-1 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">{children}</main>
       {/* Pie de página (fuera de <main>, para que sea el «contentinfo» de la página). En páginas cortas se queda abajo

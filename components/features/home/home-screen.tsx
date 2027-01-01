@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { HomeHero } from "@/components/features/home/home-hero";
-import { AmbientBackdrop } from "@/components/features/home/ambient-backdrop";
 import { HeroIndicator } from "@/components/features/home/hero-indicator";
 import { Carousel } from "@/components/ui/carousel";
 import { TopTenRow } from "@/components/features/home/top-ten-row";
@@ -142,8 +141,6 @@ export function HomeScreen({ items, colecciones = [] }: HomeScreenProps) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.55, ease: "easeOut" }}
     >
-      <AmbientBackdrop imageUrl={featured.imageUrl} style={featured.style} />
-
       {/* ── Hero a pantalla completa bajo la cabecera transparente ─────────── */}
       <div className="relative">
         {/* Portada que se va: va ANTES de la nueva en el DOM, así su imagen queda debajo (opaca) y la nueva se funde

@@ -7,7 +7,8 @@ const RenameSchema = z.object({ name: z.string().max(LIST_NAME_MAX * 2) });
 const IdSchema = z.string().uuid();
 
 /** Renombra la lista. */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await authorize(request, "write");
   if ("response" in auth) return auth.response;
   if (!IdSchema.safeParse(params.id).success) return jsonError(400, "Invalid list");
@@ -32,7 +33,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 /** Borra la lista y su contenido (las obras siguen en el catálogo y en Guardados). */
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await authorize(request, "write");
   if ("response" in auth) return auth.response;
   if (!IdSchema.safeParse(params.id).success) return jsonError(400, "Invalid list");

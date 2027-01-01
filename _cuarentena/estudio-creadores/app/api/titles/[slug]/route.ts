@@ -6,10 +6,17 @@ import {getUserId} from '@/lib/api/auth';
 import {TitleService} from '@/lib/media/title-service';
 import {deleteLegacyTitle} from '@/lib/media/legacy-title-writes';
 export const dynamic='force-dynamic';
-type Context={params:{slug:string}};
-export async function GET(req:Request,{params}:Context){return respond(async()=>new TitleService().detail(await owner(req),params.slug));}
-export async function PATCH(req:Request,{params}:Context){return respond(async()=>{const result=await new TitleService().edit(await owner(req),params.slug,await jsonBody(req));revalidateTag('peliculas');return result;});}
-export async function DELETE(req:Request,{params}:Context){
+type Context={params: Promise<{slug:string}>};
+export async function GET(req:Request, props:Context) {
+ const params = await props.params;
+ return respond(async()=>new TitleService().detail(await owner(req),params.slug));
+}
+export async function PATCH(req:Request, props:Context) {
+ const params = await props.params;
+ return respond(async()=>{const result=await new TitleService().edit(await owner(req),params.slug,await jsonBody(req));revalidateTag('peliculas');return result;});
+}
+export async function DELETE(req:Request, props:Context) {
+ const params = await props.params;
  // Motor apagado: se conserva el contrato histórico de Windows (DELETE sin cuerpo → 200 {ok:true}).
  if(!uploadEngineEnabled()){
   const userId=await getUserId(req as Parameters<typeof getUserId>[0]);

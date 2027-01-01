@@ -8,7 +8,6 @@ import type { PublicFicha } from "@/lib/media/public-ficha";
 import { DETAIL_TERTIARY_ACTION, DetailHeader } from "@/components/features/detail/detail-header";
 import { AddToListMenu } from "@/components/features/space/add-to-list-menu";
 import { List } from "@/components/ui/icons";
-import { AmbientBackdrop } from "@/components/features/home/ambient-backdrop";
 import { DetailTabs, detailPanelId, type DetailTabItem } from "@/components/features/detail/detail-tabs";
 import { PosterCard } from "@/components/ui/poster-card";
 import { RatingsBlock } from "@/components/features/ratings/ratings-block";
@@ -115,10 +114,8 @@ export function MovieDetail({ movie, related, creator, extras: initialExtras = [
 
   return (
     <div>
-      {/* Cada título tiene su fondo: el brillo de color de su portada, como en Inicio con el hero. */}
-      <AmbientBackdrop imageUrl={movie.imageUrl} style={movie.style} />
       {notice.toast}
-      {/* El contenido va por encima del brillo (que es fijo y de pantalla completa). */}
+      {/* El contenido va por encima del fondo fijo de la plataforma (SiteBackdrop). */}
       <div className="relative z-[2]">
       <DetailHeader
         movie={movie}

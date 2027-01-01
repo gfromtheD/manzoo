@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 interface ScrollRow {
-  readonly ref: RefObject<HTMLDivElement>;
+  readonly ref: RefObject<HTMLDivElement | null>;
   readonly atStart: boolean;
   readonly atEnd: boolean;
   readonly scrollByPage: (direction: -1 | 1) => void;

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/perfiles";
 
   if (code) {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
 
     const pendingCookies: Array<{
       name: string;

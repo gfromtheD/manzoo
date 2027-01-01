@@ -2,13 +2,15 @@
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useInView } from "motion/react";
-import { RiseIn } from "@/components/ui/landing-message-band";
+import { BannerSlides, RiseIn } from "@/components/ui/landing-message-band";
 import { LandingStoryMedia, type StoryVideo } from "@/components/ui/landing-story-media";
 
 /** Un mensaje de la historia: foto a pantalla completa con su texto en un lado. */
 export interface LandingStoryScene {
   readonly imageUrl: string;
   readonly imageAlt: string;
+  /** Varias imágenes que se van turnando con fundido (la primera es `imageUrl`); sustituye a la foto fija. */
+  readonly imageUrls?: readonly string[];
   /** Vídeo corto opcional que se alterna en bucle con la foto. */
   readonly video?: StoryVideo;
   readonly title: string;
@@ -30,6 +32,8 @@ interface LandingStoryProps {
 }
 
 const BASE = "#070709";
+/** Fundido de los bordes del puente bajo las filas, del alto del solape con cada foto. */
+const BRIDGE_EDGES = "linear-gradient(180deg, transparent 0, black 12svh, black calc(100% - 12svh), transparent 100%)";
 
 /** Velo de lectura: fuerte en el lado del texto y transparente en el otro. En móvil la foto se recorta por los lados y
  *  el texto va abajo, así que el velo oscurece de arriba abajo y deja ver la parte de arriba de la foto. */
@@ -44,15 +48,21 @@ const VEIL: Record<LandingStoryScene["side"], string> = {
 function Scene({ scene, fadeTop, fadeBottom }: { readonly scene: LandingStoryScene; readonly fadeTop: boolean; readonly fadeBottom: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = useInView(ref, { amount: 0.45 });
+  const onScreen = useInView(ref);
+  const rotating = (scene.imageUrls?.length ?? 0) > 1;
   const mask = `linear-gradient(180deg, ${fadeTop ? "transparent 0%, black 16%" : "black 0%"}, ${fadeBottom ? "black 72%, transparent 100%" : "black 100%"})`;
   const alignRight = scene.side === "right";
   return (
     <div ref={ref} className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden max-sm:items-end">
       {/* Foto y velo se funden juntos arriba y abajo: si el velo no se fundiera, dejaría un borde recto. */}
       <div className="absolute inset-0 -z-10" style={{ maskImage: mask, WebkitMaskImage: mask }}>
-        <LandingStoryMedia imageUrl={scene.imageUrl} imageAlt={scene.imageAlt} video={scene.video}
-          className="absolute inset-0 h-full w-full object-cover [object-position:var(--focus)] max-sm:[object-position:var(--focus-mobile)]"
-          style={{ "--focus": scene.focus ?? "center", "--focus-mobile": scene.mobileFocus ?? scene.focus ?? "center" } as CSSProperties} />
+        {rotating && scene.imageUrls ? (
+          <BannerSlides images={scene.imageUrls} active={onScreen} focus={scene.focus} mobileFocus={scene.mobileFocus} />
+        ) : (
+          <LandingStoryMedia imageUrl={scene.imageUrl} imageAlt={scene.imageAlt} video={scene.video}
+            className="absolute inset-0 h-full w-full object-cover [object-position:var(--focus)] max-sm:[object-position:var(--focus-mobile)]"
+            style={{ "--focus": scene.focus ?? "center", "--focus-mobile": scene.mobileFocus ?? scene.focus ?? "center" } as CSSProperties} />
+        )}
         <div aria-hidden="true" className={`absolute inset-0 ${VEIL[scene.side]}`} />
       </div>
       <div className={`relative flex w-full px-6 py-20 max-sm:pb-[14svh] sm:px-10 sm:py-24 lg:px-16 ${alignRight ? "sm:justify-end" : ""}`}>
@@ -82,7 +92,9 @@ function Scene({ scene, fadeTop, fadeBottom }: { readonly scene: LandingStorySce
 function Bridge({ from, to }: { readonly from: string; readonly to: string }) {
   const layer = "absolute inset-x-0 h-[70%] w-full object-cover opacity-45 blur-2xl saturate-[1.15]";
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    // Sus bordes se funden: sobre una foto clara (las portadas) un borde recto se vería como un corte.
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      style={{ maskImage: BRIDGE_EDGES, WebkitMaskImage: BRIDGE_EDGES }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={from} alt="" loading="lazy" decoding="async" className={`${layer} top-0 object-bottom`}
         style={{ maskImage: "linear-gradient(180deg, black 0%, black 35%, transparent 100%)", WebkitMaskImage: "linear-gradient(180deg, black 0%, black 35%, transparent 100%)" }} />

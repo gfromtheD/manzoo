@@ -52,6 +52,17 @@ function EnterLabel({ loading }: { readonly loading: boolean }) {
 const bannerCtaClass = "inline-flex h-14 w-fit min-w-[12rem] items-center justify-center gap-3 rounded-[0.25rem] bg-white px-9 text-[1.0625rem] font-bold leading-none text-gma-surface-2 transition-colors hover:bg-[#DBF7E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#58D99B] disabled:opacity-60 sm:h-16 sm:text-[1.125rem]";
 
 
+/** Orden de las portadas del banner de largometrajes: `first` abre, `last` cierra; el resto queda en medio. */
+const FILM_BANNER_ORDER = { first: "Daemonium", last: "Marisa y Gomoso" } as const;
+
+function orderFilmBanner(items: readonly MovieMedia[]): MovieMedia[] {
+  const is = (item: MovieMedia, title: string) => item.title.trim().toLowerCase() === title.toLowerCase();
+  const first = items.filter(item => is(item, FILM_BANNER_ORDER.first));
+  const last = items.filter(item => is(item, FILM_BANNER_ORDER.last));
+  const middle = items.filter(item => !is(item, FILM_BANNER_ORDER.first) && !is(item, FILM_BANNER_ORDER.last));
+  return [...first, ...middle, ...last];
+}
+
 interface LandingHeroProps {
   readonly peliculas: readonly MovieMedia[];
   readonly cortos: readonly MovieMedia[];
@@ -112,13 +123,14 @@ export function LandingHero({ peliculas, cortos }: LandingHeroProps) {
   // Se piden desde el HTML (en el <head>), sin esperar a que cargue el motor 3D: cuando el túnel arranca ya están.
   for (const image of tunnelImages) preload(image.src, { as: "image" });
 
-  // Cada franja con mensaje usa de fondo una imagen real del catálogo que ya se está enseñando en las filas.
-  const filmBandImage = peliculas[0]?.imageUrl ?? cortos[0]?.imageUrl;
-  // El banner de largometrajes va turnando las portadas de las tres primeras películas.
+  // El banner de largometrajes va turnando las portadas de las tres primeras películas, en el orden de
+  // FILM_BANNER_ORDER: empieza por la que se pida primero y deja al final la que se pida al final.
   const filmBannerImages = useMemo(
-    () => peliculas.slice(0, 3).flatMap(item => item.imageUrl ? [item.imageUrl] : []),
+    () => orderFilmBanner(peliculas.slice(0, 3)).flatMap(item => item.imageUrl ? [item.imageUrl] : []),
     [peliculas],
   );
+  // Fondo de la transición bajo las filas: la misma con la que arranca el banner.
+  const filmBandImage = filmBannerImages[0] ?? cortos[0]?.imageUrl;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -193,31 +205,37 @@ export function LandingHero({ peliculas, cortos }: LandingHeroProps) {
 
         {/* Avance real del catálogo, franjas con mensaje y preguntas frecuentes: todo sigue aquí debajo pase lo que
             pase arriba (también con el panel de acceso abierto), como en las plataformas de streaming de referencia. */}
-        {/* Lo primero tras el túnel: el banner de largometrajes de borde a borde, y debajo la fila de cortos. */}
+        {/* Lo primero tras el túnel: «Cine para compartir» de borde a borde (la pareja viendo Manzoo en la tele). */}
+        {/* Prueba: la tele muestra Inicio de la plataforma, en foto fija. Para volver a la portada animada:
+            /images/landing/compartir-tele-pantalla.webp con el vídeo /videos/landing/compartir-tele.mp4?v=4. */}
         <LandingMessageBand
           variant="banner"
-          title="Largometrajes independientes, sin publicidad"
-          description="Películas completas de cine independiente, de principio a fin, sin anuncios de por medio."
-          imageUrl={filmBandImage}
-          imageUrls={filmBannerImages}
+          title="Cine para compartir con los tuyos"
+          description="Una plataforma para disfrutar en compañía de lo mejor del cine indie, underground e independiente. Ponlo en la tele, apaga la luz y elegid juntos."
+          imageUrl="/images/landing/compartir-tele-inicio.webp?v=6"
+          // anclada arriba: al recortar la foto en pantallas anchas no se corta la parte de arriba de la tele
+          focus="60% top"
+          // la tele toca el borde de arriba de la foto: se baja para que se vean su barra de navegación y el logo
+          imageTop="7svh"
+          // velo suave: el fuerte de las portadas tapaba a la chica del sofá, justo detrás del texto
+          veil="soft"
+          // En móvil la foto se recorta por los lados: se centra en la tele y el chico del mando.
+          mobileFocus="56% center"
           cta={<button type="button" onClick={() => void enterGuest()} disabled={guestLoading} className={bannerCtaClass}>{guestLoading ? <LoadingLabel>Entrando</LoadingLabel> : "Ver gratis"}</button>}
         />
 
-        {/* Dos fotos a pantalla completa unidas por un fundido oscuro, con las filas del catálogo entre ellas. */}
+        {/* Dos fotos a pantalla completa unidas por un fundido oscuro, con las filas del catálogo entre ellas: arriba los
+            largometrajes (turnando las portadas de las tres primeras películas), abajo «Descubre cine allí donde estés». */}
         <LandingStory
           scenes={[
             {
-              // Prueba: la tele muestra Inicio de la plataforma, en foto fija. Para volver a la portada animada:
-              // imageUrl "/images/landing/compartir-tele-pantalla.webp" y video { mp4: "/videos/landing/compartir-tele.mp4?v=4" }.
-              imageUrl: "/images/landing/compartir-tele-inicio.webp?v=2",
-              imageAlt: "Una pareja en el sofá viendo Manzoo en la televisión del salón",
-              title: "Cine para compartir con los tuyos",
-              description: "Una plataforma para disfrutar en compañía de lo mejor del cine indie, underground e independiente. Ponlo en la tele, apaga la luz y elegid juntos.",
+              imageUrl: filmBandImage ?? "/images/landing/compartir-tele-inicio.webp?v=6",
+              imageUrls: filmBannerImages,
+              imageAlt: "Portadas de películas del catálogo de Manzoo",
+              title: "Largometrajes independientes, sin publicidad",
+              description: "Películas completas de cine independiente, de principio a fin, sin anuncios de por medio.",
               cta: <button type="button" onClick={() => void enterGuest()} disabled={guestLoading} className={bannerCtaClass}>{guestLoading ? <LoadingLabel>Entrando</LoadingLabel> : "Ver gratis"}</button>,
               side: "left",
-              focus: "60% center",
-              // En móvil la foto se recorta por los lados: se centra en la tele y el chico del mando.
-              mobileFocus: "56% center",
             },
             {
               imageUrl: "/images/landing/donde-estes-tablet.webp",

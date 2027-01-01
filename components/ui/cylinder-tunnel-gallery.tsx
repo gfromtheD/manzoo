@@ -114,10 +114,18 @@ const easeOutCubic = (k: number) => 1 - (1 - clamp01(k)) ** 3
 /** Trigger mode: a swipe must travel this far (px) before it counts as "scroll down". */
 const SWIPE_PX = 12
 const DOWN_KEYS = new Set(["ArrowDown", "PageDown", " ", "End"])
+/** Trigger mode: past the expected end of the dive or of the opening (ms), scroll is given back to the page regardless. */
+const BUSY_GRACE_MS = 400
 /** Device pixel ratio cap for the tunnel canvas. */
 const MAX_PIXEL_RATIO = 1.5
-/** If some poster is still missing after this long (ms), the tunnel shows anyway with what it has. */
-const REVEAL_TIMEOUT_MS = 4000
+/** Each poster "develops" on its tiles over this long (ms) once it has arrived. */
+const DEVELOP_MS = 900
+/** Posters arriving together (e.g. from cache) start developing at least this far apart (ms), so they don't all pop at once. */
+const DEVELOP_STAGGER_MS = 90
+/** Tone of a tile still waiting for its poster: a shade above the grout, so the tube already reads as tiles. Read from the theme. */
+const TILE_WAITING_VAR = "--gma-surface"
+/** Brightness (perceptual, 0–1) the poster starts developing from: close to the waiting tile tone so the hand-over is seamless. */
+const DEVELOP_FROM = 0.1
 /** The tile under the pointer is looked up at most this often (ms), not on every frame. */
 const PICK_INTERVAL_MS = 80
 
@@ -125,8 +133,8 @@ const PICK_INTERVAL_MS = 80
 const CSS =
   ".ctg-root{position:relative;display:block;width:100%}" +
   ".ctg-pin{position:sticky;top:0;width:100%;overflow:hidden}" +
-  // the tunnel only shows up complete: transparent until every poster is loaded, decoded and on the GPU
-  ".ctg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s ease-out}" +
+  // the tube fades in as soon as its first frame is drawn; the posters then develop on it one by one
+  ".ctg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease-out}" +
   ".ctg-root[data-ctg-ready] .ctg-canvas{opacity:1}" +
   "@media (prefers-reduced-motion:reduce){.ctg-canvas{transition:none}}" +
   ".ctg-veil{position:absolute;inset:0;pointer-events:none;opacity:max(0,calc(1 - var(--ctg-p,0) * 3.4));" +
@@ -299,32 +307,53 @@ function mountTunnel(
   const tileAspect = sample.w / sample.h
   const loader = new THREE.TextureLoader()
   const mask = roundedMask(THREE)
-  // Every poster is loaded, decoded off the main thread and uploaded to the GPU before the tunnel is shown, so it never
-  // appears half-empty and no frame of the animation stalls on an image arriving late.
+  // The tube shows from the first frame with its tiles in a waiting tone. Each poster is decoded off the main thread and
+  // uploaded to the GPU on arrival (so no frame stalls on it), then develops on its tiles from dark to full colour.
   const textures = list.map(() => {
     const t = new THREE.Texture()
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
     return t
   })
-  let ready = false
+  // tiles start on a 1×1 white map, so swapping in the poster later keeps the same shader (no recompile mid-animation)
+  const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)
+  blank.needsUpdate = true
+  const waiting = new THREE.Color(
+    getComputedStyle(document.documentElement).getPropertyValue(TILE_WAITING_VAR).trim() || "black",
+  )
+  const matFor: (Three.MeshBasicMaterial | undefined)[] = []
+  const developing: { k: number; start: number }[] = []
+  let nextDevelopAt = 0
   let disposed = false
-  const loadPoster = async (src: string, t: Three.Texture) => {
+  const loadPoster = async (src: string, k: number) => {
+    const t = textures[k]!
     const image = (await loader.loadAsync(src)).image as HTMLImageElement
     await image.decode?.().catch(() => undefined)
     if (disposed) return
     t.image = image
     t.needsUpdate = true
     coverFit(t, tileAspect)
+    gl.initTexture(t)
+    const start = Math.max(performance.now(), nextDevelopAt)
+    nextDevelopAt = start + DEVELOP_STAGGER_MS
+    developing.push({ k, start })
   }
-  const showTunnel = () => {
-    if (ready || disposed) return
-    ready = true
-    textures.forEach((t) => { if (t.image) gl.initTexture(t) })
-    root.setAttribute("data-ctg-ready", "")
+  // a poster that fails to load keeps its tiles in the waiting tone
+  list.forEach((im, k) => void loadPoster(im.src, k).catch(() => undefined))
+  /** Advance the posters that are developing; perceptual ease, converted to the linear colour the shader multiplies by. */
+  const develop = (now: number) => {
+    for (let d = developing.length - 1; d >= 0; d--) {
+      const { k, start } = developing[d]!
+      const mat = matFor[k]
+      const e = reduce.matches ? 1 : (now - start) / DEVELOP_MS
+      if (!mat) { developing.splice(d, 1); continue }
+      if (e < 0) continue
+      if (mat.map !== textures[k]) mat.map = textures[k]!
+      const level = DEVELOP_FROM + (1 - DEVELOP_FROM) * easeOutCubic(e)
+      mat.color.setScalar(level ** 2.2)
+      if (e >= 1) developing.splice(d, 1)
+    }
   }
-  const revealTimer = window.setTimeout(showTunnel, REVEAL_TIMEOUT_MS)
-  void Promise.allSettled(list.map((im, k) => loadPoster(im.src, textures[k]!))).then(showTunnel)
   const tileGeo = bentTile(THREE, sample.w, sample.h, TUBE.radius)
   const n = textures.length
   const groups: { mesh: Three.InstancedMesh; slots: { ring: number; i: number }[] }[] = []
@@ -339,11 +368,12 @@ function mountTunnel(
     m4.setPosition(t.x * (1 - lift), t.y * (1 - lift), t.z)
     return m4
   }
-  textures.forEach((tex, k) => {
+  textures.forEach((_, k) => {
     const slots = byPhoto[k]
     if (!slots || slots.length === 0) return
-    const mat = new THREE.MeshBasicMaterial({ map: tex, alphaMap: mask, alphaTest: 0.5 })
+    const mat = new THREE.MeshBasicMaterial({ map: blank, color: waiting, alphaMap: mask, alphaTest: 0.5 })
     mats.push(mat)
+    matFor[k] = mat
     const mesh = new THREE.InstancedMesh(tileGeo, mat, slots.length)
     slots.forEach((sl, j) => mesh.setMatrixAt(j, basis(tileAt(sl.ring, sl.i), 0, 1)))
     mesh.instanceMatrix.needsUpdate = true
@@ -418,11 +448,22 @@ function mountTunnel(
   const dive = () => {
     if (reduce.matches) { tween = null; scrollPast(); return }
     tween = { from: p, start: performance.now() }
+    // the dive is driven by the frame loop: make sure it is running, or the tween would never advance
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+  }
+  /** True while the dive or the opening of the black is under way. Bounded by the clock, not only by the frame loop:
+   * if a frame ever failed to finish them, the page would otherwise stay locked forever. */
+  const busy = () => {
+    const now = performance.now()
+    return (tween != null && now - tween.start < DIVE_MS + BUSY_GRACE_MS) ||
+      (dissolve != null && now - dissolve < REVEAL_MS + BUSY_GRACE_MS)
   }
   /** True when this gesture belongs to the tunnel (and must not scroll the page). */
   const claim = () => {
     if (mode !== "trigger" || isPaused()) return false
-    if (tween || dissolve != null) return true
+    if (busy()) return true
+    // overdue: drop it and lift the black, whatever state it was left in
+    if (tween || dissolve != null) { tween = null; dissolve = null; black = 0; setVar("black", "--ctg-black", 0, 3) }
     if (!atTop() || p > 0.01) return false
     dive()
     return true
@@ -433,7 +474,7 @@ function mountTunnel(
   const onTouchMove = (e: TouchEvent) => {
     const y = e.touches[0]?.clientY
     if (touchY == null || y == null) return
-    if (tween || dissolve != null || touchY - y > SWIPE_PX) { if (claim()) e.preventDefault() }
+    if (busy() || touchY - y > SWIPE_PX) { if (claim()) e.preventDefault() }
   }
   const onKey = (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null
@@ -453,9 +494,19 @@ function mountTunnel(
   const born = last
   let raf = 0
   let lastPick = 0
+  let drawn = false
   let visible = true
   let shownP = -1
   const frame = () => {
+    // whatever happens inside a frame, the loop goes on (a stopped loop mid-dive is what could lock the page)
+    try {
+      step()
+    } finally {
+      // keep running until the black has opened, even once the tunnel is off-screen
+      raf = !disposed && (visible || dissolve != null || tween) ? requestAnimationFrame(frame) : 0
+    }
+  }
+  const step = () => {
     const now = performance.now()
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
@@ -503,7 +554,7 @@ function mountTunnel(
       setVar("hole", "--ctg-hole", -soft + reveal * (full + soft), 0)
     }
     // hover pick: throttled, it walks every tile of the tube
-    if (ready && now - lastPick >= PICK_INTERVAL_MS) {
+    if (now - lastPick >= PICK_INTERVAL_MS) {
       lastPick = now
       let hit: { g: number; j: number } | null = null
       if (ndc.x < 2) {
@@ -528,10 +579,12 @@ function mountTunnel(
       hoverAmt += (1 - hoverAmt) * Math.min(1, dt * 10)
       setTile(hovered.g, hovered.j, reduce.matches ? 1 : hoverAmt)
     }
-    // until the posters are ready the canvas is transparent: the dive logic above keeps running, the drawing waits
-    if (ready) gl.render(scene, camera)
-    // keep running until the black has opened, even once the tunnel is off-screen
-    raf = visible || dissolve != null || tween ? requestAnimationFrame(frame) : 0
+    develop(now)
+    gl.render(scene, camera)
+    if (!drawn) {
+      drawn = true
+      root.setAttribute("data-ctg-ready", "")
+    }
   }
   const io = new IntersectionObserver(([e]) => {
     visible = e?.isIntersecting ?? true
@@ -544,7 +597,6 @@ function mountTunnel(
   raf = requestAnimationFrame(frame)
   return () => {
     disposed = true
-    window.clearTimeout(revealTimer)
     cancelAnimationFrame(raf)
     io.disconnect()
     ro.disconnect()
@@ -559,6 +611,7 @@ function mountTunnel(
     groups.forEach((g) => g.mesh.dispose())
     mats.forEach((m) => m.dispose())
     textures.forEach((t) => t.dispose())
+    blank.dispose()
     mask.dispose()
     tileGeo.dispose()
     wallGeo.dispose()

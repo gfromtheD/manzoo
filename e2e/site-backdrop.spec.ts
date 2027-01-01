@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Fondo de la plataforma: un degradado verde horizontal, fijo e igual en todas las secciones (Inicio, Películas, Cortos,
+ * Fondo de la plataforma: negro liso, fijo e igual en todas las secciones (Inicio, Películas, Cortos,
  * fichas, buscador…), sin cambiar con cada portada. Las páginas públicas (bienvenida y textos legales)
  * siguen con la aurora.
  */
@@ -35,7 +35,7 @@ const backdropInfo = (page: Page) =>
   });
 
 for (const path of PAGES) {
-  test(`${path}: un único fondo fijo con el degradado verde, detrás del contenido, sin aurora ni brillo por portada`, async ({ page }) => {
+  test(`${path}: un único fondo fijo negro, detrás del contenido, sin aurora ni brillo por portada`, async ({ page }) => {
     await open(page, path);
     await expect(page.locator("[data-site-backdrop]")).toHaveCount(1);
     await expect(page.locator("[data-site-aurora]")).toHaveCount(0);
@@ -46,9 +46,8 @@ for (const path of PAGES) {
     expect(info!.pointerEvents).toBe("none");
     expect(info!.ariaHidden).toBe("true");
     expect(info!.background).toBe("rgb(7, 7, 9)");
-    expect(info!.layers).toMatch(/linear-gradient\(90deg/);
-    expect(info!.layers, "el verde más vivo, hacia el 40 %").toContain("rgb(15, 85, 62)");
-    expect(info!.filters, "es un degradado: el navegador no aplica blur()").toEqual([]);
+    expect(info!.layers, "negro liso: sin degradado encima").toBe("none");
+    expect(info!.filters, "color liso: el navegador no aplica blur()").toEqual([]);
     expect(info!.box).toEqual(info!.viewport);
   });
 }
@@ -61,19 +60,19 @@ test("la ficha de un título usa el mismo fondo fijo, no el de su portada", asyn
   expect(href).toBeTruthy();
   await open(page, href!);
   await expect(page.locator("[data-site-backdrop]")).toHaveCount(1);
-  expect((await backdropInfo(page))!.layers).toMatch(/linear-gradient\(90deg/);
+  expect((await backdropInfo(page))!.background).toBe("rgb(7, 7, 9)");
 });
 
 test("al navegar entre secciones el fondo es siempre el mismo", async ({ page }) => {
   await open(page, "/inicio");
-  const first = (await backdropInfo(page))!.layers;
+  const first = (await backdropInfo(page))!.background;
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cortos" }).click();
   await expect(page).toHaveURL(/\/cortos/);
   await expect(page.locator("[data-site-backdrop]")).toHaveCount(1);
-  expect((await backdropInfo(page))!.layers).toBe(first);
+  expect((await backdropInfo(page))!.background).toBe(first);
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Películas" }).click();
   await expect(page).toHaveURL(/\/peliculas/);
-  expect((await backdropInfo(page))!.layers).toBe(first);
+  expect((await backdropInfo(page))!.background).toBe(first);
 });
 
 test("las páginas legales (públicas) siguen con la aurora", async ({ page }) => {

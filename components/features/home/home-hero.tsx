@@ -93,8 +93,7 @@ export function HomeHero({
       } : undefined}
       className={isOverlay ? "absolute inset-0" : "relative -mt-14 h-[clamp(32.5rem,85vh,56.25rem)] w-full touch-pan-y lg:-mt-[var(--gma-header-h)]"}
     >
-      {/* Base oscura detrás de la imagen: la portada se desvanece hacia el negro de la página, no hacia el degradado verde
-          del fondo (SiteBackdrop). El verde solo aparece por debajo del hero, en los últimos 20vh, donde empiezan las filas. */}
+      {/* Base oscura detrás de la imagen: la portada se desvanece hacia el negro de la página (SiteBackdrop). */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-0"

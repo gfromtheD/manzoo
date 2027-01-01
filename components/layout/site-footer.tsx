@@ -68,6 +68,14 @@ function SocialIcon({ path }: { path: string }) {
  * sin esto, quedaría por encima. El contenido deja pasar el puntero salvo en los enlaces, para que el fondo de luz
  * reaccione al pasar el ratón.
  */
+/** Fondo verde del pie: el degradado horizontal que fue el fondo de toda la plataforma (24-12-2026). Ahora la
+ *  plataforma es negra y el verde queda solo aquí, de izquierda a derecha: verde oscuro en el borde, el más vivo hacia
+ *  el 40 %, el punto más oscuro hacia el 70 % y algo más claro a la derecha. */
+const FOOTER_GRADIENT =
+  "linear-gradient(90deg, #091e19 0%, #09261c 5%, #0a2c21 10%, #0b3426 15%, #0b3b2b 20%, #0d4230 25%, #0e4a36 30%, " +
+  "#0f503a 35%, #0f553e 40%, #0f4e3a 45%, #0f4634 50%, #0e3e31 55%, #0d372b 60%, #0d3026 65%, #0b2820 70%, " +
+  "#0c2921 75%, #0c2b23 80%, #0d2e25 85%, #0e2f26 90%, #0d3127 95%, #0e342a 100%)";
+
 interface SiteFooterProps {
   /** Espacio extra bajo el pie (zona segura y barra inferior móvil). */
   readonly insetClassName?: string;
@@ -81,7 +89,8 @@ export function SiteFooter({ insetClassName = "", withLight = false }: SiteFoote
 
   return (
     <FooterGate>
-      <footer data-site-footer className={`relative isolate z-10 overflow-hidden border-t border-white/10 bg-[#070709] ${insetClassName}`}>
+      <footer data-site-footer className={`relative isolate z-10 overflow-hidden border-t border-white/10 bg-[#070709] ${insetClassName}`}
+        style={{ backgroundImage: FOOTER_GRADIENT }}>
         {withLight && (
           <>
             {/* La luz es más alta que el pie y se corta en el borde de abajo: se ve solo su mitad de arriba. */}

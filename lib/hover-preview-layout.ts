@@ -28,9 +28,9 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
-/** Ancho del panel: algo mayor que la portada, entre 344 y 440 px. */
-export function previewWidth(anchorWidth: number): number {
-  return clamp(Math.round(anchorWidth * WIDTH_FACTOR), MIN_WIDTH, MAX_WIDTH);
+/** Ancho del panel: algo mayor que la portada, entre 344 y 440 px, y nunca más ancho que la pantalla con sus márgenes. */
+export function previewWidth(anchorWidth: number, viewportWidth: number): number {
+  return Math.min(clamp(Math.round(anchorWidth * WIDTH_FACTOR), MIN_WIDTH, MAX_WIDTH), viewportWidth - 2 * VIEWPORT_MARGIN);
 }
 
 /**
@@ -43,7 +43,7 @@ export function computePreviewLayout(
   viewport: { readonly width: number; readonly height: number },
   headerBottom: number,
 ): PreviewLayout {
-  const width = previewWidth(anchor.width);
+  const width = previewWidth(anchor.width, viewport.width);
   const anchorCx = anchor.left + anchor.width / 2;
   const anchorCy = anchor.top + anchor.height / 2;
 

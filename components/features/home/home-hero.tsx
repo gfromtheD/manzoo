@@ -91,7 +91,7 @@ export function HomeHero({
         if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         if (dx < 0) onNext(); else onPrev();
       } : undefined}
-      className={isOverlay ? "absolute inset-0" : "relative -mt-14 h-[clamp(32.5rem,85vh,56.25rem)] w-full touch-pan-y lg:-mt-[var(--gma-header-h)]"}
+      className={isOverlay ? "absolute inset-0" : "relative -mt-14 h-[clamp(32.5rem,85vh,56.25rem)] short:h-[max(18.75rem,100svh)] w-full touch-pan-y lg:-mt-[var(--gma-header-h)]"}
     >
       {/* Base oscura detrás de la imagen: la portada se desvanece hacia el negro de la página (SiteBackdrop). */}
       <div
@@ -137,6 +137,8 @@ export function HomeHero({
           />
         )}
 
+        {/* Móvil en horizontal: el texto queda en el centro de la imagen, donde los degradados no llegan. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-gma-bg/50 short:block" />
         {/* Legibilidad: cabecera arriba, texto a la izquierda y base algo más oscura; el fundido al fondo lo hace la máscara de la imagen */}
         <div
           aria-hidden="true"
@@ -151,7 +153,7 @@ export function HomeHero({
       <div
         role="group"
         aria-roledescription="slide"
-        className={`relative z-[2] flex h-full flex-col items-center justify-end px-4 pb-20 text-center lg:items-start lg:px-16 lg:pb-24 lg:text-left ${
+        className={`relative z-[2] flex h-full flex-col items-center justify-end px-4 pb-20 text-center short:pb-10 lg:items-start lg:px-16 lg:pb-24 lg:text-left ${
           isOverlay ? "hero-text-out" : isTransition ? "hero-text-in" : ""
         }`}
       >
@@ -159,7 +161,7 @@ export function HomeHero({
           {item.tag ?? "Destacado"}
         </span>
 
-        <h1 className="mt-3 line-clamp-4 max-w-[40rem] text-[clamp(2.25rem,5.4vw,5.25rem)] font-extrabold uppercase leading-[0.96] text-white">
+        <h1 className="mt-3 line-clamp-4 short:line-clamp-2 max-w-[40rem] text-[clamp(2.25rem,5.4vw,5.25rem)] font-extrabold uppercase leading-[0.96] text-white short:text-[2.25rem] short:leading-[1.1]">
           <Link href={detailHref} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             {item.title}
           </Link>

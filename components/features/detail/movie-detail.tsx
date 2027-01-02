@@ -103,7 +103,10 @@ export function MovieDetail({ movie, related, creator, extras: initialExtras = [
     const url = window.location.href.split("#")[0] ?? window.location.href;
     try {
       if (navigator.share) await navigator.share({ title: movie.title, url });
-      else await navigator.clipboard.writeText(url);
+      else {
+        await navigator.clipboard.writeText(url);
+        notice.showInfo("Enlace copiado.");
+      }
     } catch {
       // El usuario canceló el diálogo de compartir o el portapapeles no está disponible.
     }

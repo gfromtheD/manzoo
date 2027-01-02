@@ -16,7 +16,7 @@ export default function TerminosPage() {
         <h1 style={{ fontSize: "clamp(36px, 6vw, 56px)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, margin: 0 }}>
           Condiciones de uso
         </h1>
-        <p style={{ marginTop: 16, fontSize: 13, color: "#585858" }}>
+        <p style={{ marginTop: 16, fontSize: 13, color: "#8A8A8A" }}>
           Última actualización: diciembre de 2026
         </p>
       </div>
@@ -110,7 +110,7 @@ export default function TerminosPage() {
 
       {/* Footer */}
       <div style={{ marginTop: 72, paddingTop: 32, borderTop: "1px solid var(--gma-border)", textAlign: "center" }}>
-        <p style={{ fontSize: 13, color: "#585858" }}>
+        <p style={{ fontSize: 13, color: "#8A8A8A" }}>
           También puedes consultar nuestra{" "}
           <Link href="/privacidad" style={{ color: "#22B16B", textDecoration: "none", fontWeight: 600 }}>
             Política de privacidad →

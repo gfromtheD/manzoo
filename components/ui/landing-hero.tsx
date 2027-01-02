@@ -18,6 +18,7 @@ import { LoadingLabel } from "@/components/ui/loading-label";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteAurora } from "@/components/layout/site-aurora";
 import { enterAsGuest } from "@/lib/auth/guest-access";
+import { guestDestination } from "@/lib/auth/guest-destination";
 import { thumbUrl } from "@/lib/images/thumb";
 import type { MovieMedia } from "@/types/catalog";
 
@@ -104,11 +105,11 @@ export function LandingHero({ peliculas, cortos }: LandingHeroProps) {
   const openLogin = () => changeView("login");
 
   // El único botón de invitado que queda (el «Entrar a Manzoo» del giro y su eco más abajo): entra directo,
-  // sin pasar por ninguna pasarela intermedia.
+  // sin pasar por ninguna pasarela intermedia, a la página del enlace con el que se llegó o a Inicio.
   async function enterGuest() {
     setGuestLoading(true);
     try {
-      await enterAsGuest("/inicio");
+      await enterAsGuest(guestDestination(window.location.search, window.location.origin));
     } catch {
       setGuestLoading(false);
     }

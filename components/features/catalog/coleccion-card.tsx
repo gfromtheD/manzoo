@@ -35,7 +35,7 @@ export function ColeccionCard({ col, filmCount, accent, coverUrl }: { col: Colec
       <span className="absolute inset-x-3.5 bottom-3.5 min-w-0">
         <span className="block break-words text-[max(1.0625rem,16px)] font-bold leading-tight text-white">{displayName}</span>
         {filmCount > 0 && (
-          <span className="mt-0.5 block text-[max(0.75rem,12px)] text-white/70">
+          <span className="mt-0.5 block text-[max(0.75rem,12px)] text-white/90">
             {filmCount}{" "}
             {col.slug === "la-pelicula"
               ? filmCount === 1 ? "film" : "films"

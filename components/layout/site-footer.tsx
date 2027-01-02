@@ -50,7 +50,7 @@ const SOCIAL_ICON_PATHS: Record<SiteSocialKey, string> = {
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const LINK_BASE = `pointer-events-auto rounded-[0.1875rem] text-[#B4BDB6] transition-colors hover:text-white ${FOCUS}`;
-const LINK_CLASS = `${LINK_BASE} text-[0.875rem]`;
+const LINK_CLASS = `${LINK_BASE} inline-flex min-h-6 items-center text-[0.875rem]`;
 const LEGAL_LINK_CLASS = `${LINK_BASE} flex min-h-11 items-center text-[0.75rem]`;
 
 function SocialIcon({ path }: { path: string }) {

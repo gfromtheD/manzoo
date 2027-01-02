@@ -67,7 +67,10 @@ export async function middleware(request: NextRequest) {
   const isGuest = request.cookies.get("gma_guest")?.value === "1";
 
   if (!user && !isPublic && !isGuest) {
-    return NextResponse.redirect(new URL("/", request.url));
+    const welcome = new URL("/", request.url);
+    // La bienvenida recuerda la página pedida para abrirla al entrar (ver lib/auth/guest-destination.ts).
+    if (!pathname.startsWith("/api/")) welcome.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(welcome);
   }
 
   // Guests cannot access profile management — redirect to register

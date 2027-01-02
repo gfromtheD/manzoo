@@ -6,9 +6,14 @@ const HEADER = 64;
 
 test.describe("previewWidth", () => {
   test("algo mayor que la portada, entre 344 y 440 px", () => {
-    expect(previewWidth(200)).toBe(344);
-    expect(previewWidth(300)).toBe(360);
-    expect(previewWidth(422)).toBe(440);
+    expect(previewWidth(200, VIEWPORT.width)).toBe(344);
+    expect(previewWidth(300, VIEWPORT.width)).toBe(360);
+    expect(previewWidth(422, VIEWPORT.width)).toBe(440);
+  });
+
+  test("en un móvil no es más ancha que la pantalla con sus márgenes", () => {
+    expect(previewWidth(358, 390)).toBe(358);
+    expect(previewWidth(288, 320)).toBe(288);
   });
 });
 
@@ -44,6 +49,14 @@ test.describe("computePreviewLayout: la tarjeta nace sobre la portada", () => {
     expect(tall.top).toBeGreaterThanOrEqual(HEADER + 8);
     expect(tall.top + 700).toBeLessThanOrEqual(VIEWPORT.height - 16);
   });
+
+  for (const width of [320, 360, 390, 430]) {
+    test(`en un móvil de ${width} px la tarjeta cabe entera a lo ancho`, () => {
+      const layout = computePreviewLayout({ left: 16, top: 300, width: width - 32, height: 200 }, 400, { width, height: 844 }, HEADER);
+      expect(layout.left).toBe(16);
+      expect(layout.left + layout.width).toBe(width - 16);
+    });
+  }
 
   test("en el borde derecho no se sale: el desplazamiento horizontal de partida lo compensa", () => {
     const edge = { left: 1100, top: 300, width: 330, height: 186 };

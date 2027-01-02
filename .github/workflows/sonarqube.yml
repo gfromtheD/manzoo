@@ -1,0 +1,51 @@
+name: SonarQube
+
+# Analiza la rama base y después el pull request, y mira solo lo que cambia. El servidor se crea para cada ejecución y se
+# borra al terminar: no hace falta cuenta ni secretos, y no se publica ningún panel. Guía: docs/SONARQUBE.md
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonarqube-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      sonarqube:
+        image: sonarqube:26.12.0.136340-community
+        ports: ["9000:9000"]
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+          SONAR_TELEMETRY_ENABLE: "false"
+    env:
+      SONAR_HOST_URL: http://127.0.0.1:9000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Esperar a SonarQube y crear un token temporal
+        run: |
+          timeout 240 bash -c 'until curl -s "$SONAR_HOST_URL/api/system/status" | grep -q "\"UP\""; do sleep 3; done'
+          token=$(curl -sSf -u admin:admin -X POST "$SONAR_HOST_URL/api/user_tokens/generate" -d name=ci | jq -r .token)
+          echo "::add-mask::$token"
+          echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Analizar la rama base
+        run: |
+          git worktree add --detach ../base HEAD^1
+          ln -s "$PWD/node_modules" ../base/node_modules
+          cp sonar-project.properties ../base/ # los dos análisis usan la misma configuración
+          SONAR_PROJECT_VERSION=base GITHUB_STEP_SUMMARY= scripts/sonar-scan.sh ../base > /dev/null
+      - name: Analizar el pull request
+        run: SONAR_PROJECT_VERSION=pull-request scripts/sonar-scan.sh

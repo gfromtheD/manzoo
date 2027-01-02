@@ -33,19 +33,19 @@ export async function DELETE(request: Request) {
   const dataError = dataResults.find((r) => r.error)?.error;
   if (dataError) {
     console.error("[api/user/delete-data] data deletion failed", dataError.message);
-    return NextResponse.json({ ok: false, error: dataError.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "No se pudo eliminar la cuenta. Inténtalo de nuevo." }, { status: 500 });
   }
 
   const { error: profileError } = await admin.from("profiles").delete().eq("id", userId);
   if (profileError) {
     console.error("[api/user/delete-data] profile deletion failed", profileError.message);
-    return NextResponse.json({ ok: false, error: profileError.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "No se pudo eliminar la cuenta. Inténtalo de nuevo." }, { status: 500 });
   }
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) {
     console.error("[api/user/delete-data] auth deletion failed", error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "No se pudo eliminar la cuenta. Inténtalo de nuevo." }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

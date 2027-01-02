@@ -36,7 +36,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("[api/watchlist GET]", error.code, error.message);
-    return NextResponse.json({ ids: [], error: error.message });
+    return NextResponse.json({ ids: [], error: "server_error" });
   }
   return NextResponse.json({ ids: (data ?? []).map((r) => r.pelicula_id as number) });
 }
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
 
   if (error) {
     console.error("[api/watchlist POST]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }
@@ -88,7 +88,7 @@ export async function DELETE(request: Request) {
 
   if (error) {
     console.error("[api/watchlist DELETE]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

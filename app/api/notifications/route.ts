@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   ]);
   if (error) {
     console.error("[api/notifications GET]", error.code, error.message);
-    return NextResponse.json({ items: [], unread: 0, error: error.message });
+    return NextResponse.json({ items: [], unread: 0, error: "server_error" });
   }
 
   const rows = (data ?? []) as Row[];
@@ -72,7 +72,7 @@ export async function PATCH(request: Request) {
     .from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", auth.userId).is("read_at", null);
   if (error) {
     console.error("[api/notifications PATCH]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

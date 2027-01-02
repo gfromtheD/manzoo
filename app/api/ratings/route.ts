@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getUserId } from "@/lib/api/auth";
 import { rateLimit } from "@/lib/api/rate-limit";
+import { isOwnProfile } from "@/lib/profiles/own-profile";
 
 const PostSchema = z.object({
   peliculaId: z.number().int().positive(),
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("[api/ratings GET]", error.code, error.message);
-    return NextResponse.json({ entries: [], error: error.message });
+    return NextResponse.json({ entries: [], error: "server_error" });
   }
   return NextResponse.json({ entries: data ?? [] });
 }
@@ -52,6 +53,13 @@ export async function POST(request: Request) {
   }
   const { peliculaId, score, comment, profileId } = parsed.data;
 
+  try {
+    if (!(await isOwnProfile(userId, profileId))) return NextResponse.json({ ok: false, error: "Invalid profile" }, { status: 400 });
+  } catch (error) {
+    console.error("[api/ratings POST] profile", error instanceof Error ? error.message : error);
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
+  }
+
   const { error } = await getSupabaseAdminClient()
     .from("ratings")
     .upsert(
@@ -68,7 +76,7 @@ export async function POST(request: Request) {
 
   if (error) {
     console.error("[api/ratings POST]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   revalidateTag("ratings"); // la nota media del catálogo se recalcula al momento, sin esperar a la caché
   return NextResponse.json({ ok: true });
@@ -96,7 +104,7 @@ export async function DELETE(request: Request) {
 
   if (error) {
     console.error("[api/ratings DELETE]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   revalidateTag("ratings"); // la nota media del catálogo se recalcula al momento, sin esperar a la caché
   return NextResponse.json({ ok: true });

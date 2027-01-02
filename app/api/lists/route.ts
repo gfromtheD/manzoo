@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("[api/lists GET]", error.code, error.message);
-    return NextResponse.json({ lists: [], error: error.message });
+    return NextResponse.json({ lists: [], error: "server_error" });
   }
   const lists = ((data ?? []) as ListRow[]).map((row) => ({
     id: row.id,

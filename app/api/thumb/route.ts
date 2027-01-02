@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
+import { rateLimit } from "@/lib/api/rate-limit";
 import { THUMB_HEIGHT, THUMB_WIDTH, isThumbSource } from "@/lib/images/thumb";
 
 export const runtime = "nodejs";
@@ -18,6 +19,8 @@ function sourceUrl(src: string, request: Request): string {
 
 /** Miniatura 16:9 (640×360, WebP) de una portada del catálogo, recortada como `object-fit: cover`. Ver lib/images/thumb.ts. */
 export async function GET(request: Request) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!rateLimit(`${ip}/thumb`, 600)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   const src = new URL(request.url).searchParams.get("src") ?? "";
   if (!isThumbSource(src)) return NextResponse.json({ error: "Invalid src" }, { status: 400 });
 

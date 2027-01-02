@@ -15,8 +15,8 @@
 [![PRs bienvenidos](https://img.shields.io/badge/PRs-bienvenidos-2ea44f?style=for-the-badge)](./CONTRIBUTING.md)
 [![Hecho en español](https://img.shields.io/badge/hecho_en-espa%C3%B1ol-c1121f?style=for-the-badge)](#)
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-18-149eca?logo=react&logoColor=white)](https://react.dev)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase&logoColor=white)](https://supabase.com)
@@ -192,7 +192,7 @@ sequenceDiagram
 
 | Capa | Tecnología |
 |---|---|
-| **Framework** | [Next.js 14](https://nextjs.org) (App Router) · React 18 · TypeScript |
+| **Framework** | [Next.js 15](https://nextjs.org) (App Router) · React 19 · TypeScript |
 | **Interfaz** | Tailwind CSS 4 · shadcn/ui · Radix · Motion · Iconoir |
 | **Estado y validación** | Zustand · Zod |
 | **Cuentas y datos** | [Supabase](https://supabase.com): Auth + PostgreSQL con Row Level Security |
@@ -237,7 +237,11 @@ Abre **<http://localhost:3000>** y listo. Con el motor apagado (valor por defect
 
 <br />
 
-El esquema completo vive en [`supabase/migrations/`](./supabase/migrations). Ejecuta cada archivo en el **editor SQL de Supabase** en orden de fecha (el prefijo del nombre), empezando por `comments_system.sql` y `dm_system.sql`, que no llevan fecha. Las migraciones son aditivas e idempotentes: ninguna borra datos y se pueden repetir sin riesgo.
+El esquema completo vive en [`supabase/migrations/`](./supabase/migrations). Ten en cuenta tres cosas antes de instalarlo desde cero:
+
+- Las tablas base (`profiles`, `sub_profiles`, `peliculas`…) se crearon a mano y no tienen migración. El esquema de referencia para desarrollo está en [`infrastructure/media-local/baseline.sql`](./infrastructure/media-local/baseline.sql).
+- Aplica los archivos en orden de fecha en el **editor SQL de Supabase**, con dos excepciones: `comments_system.sql` va antes de `20261013_comment_reports.sql`, y `2026100800031_media_title_lifecycle.sql` va después de `202610080003_media_publish_lifecycle.sql`.
+- Casi todas son aditivas, pero `20261023_drop_dm_system.sql` borra las tablas de mensajes directos. Lee cada archivo antes de repetirlo.
 
 </details>
 
@@ -285,16 +289,15 @@ Las plantillas completas están en [`.env.uploads.example`](./.env.uploads.examp
 
 ```bash
 npm run lint                       # análisis estático
-npm run test:e2e                   # recorrido de la web con Playwright
+npm run typecheck                  # comprobación de tipos
+npm run test:unit                  # pruebas de lógica; sin servidor ni navegador
+npm run test:e2e                   # recorrido de la web con Playwright (necesita el catálogo)
 npm run test:responsive            # matriz de móviles, tabletas y escritorio
-npm run test:media:unit            # contratos, estados, cuotas e idempotencia del motor
-npm run test:media:integration     # ciclo de vida, recuperación y publicación
-npm run test:media:studio          # lógica de Mi Estudio
-npm run test:uploads               # motor de subidas
+npm run test:media:concurrency     # concurrencia del motor en PostgreSQL
 ```
 
 > [!TIP]
-> Los comandos `media:*` y `test:media:*` del [`package.json`](./package.json) cubren el resto: contrato con PeerTube, concurrencia en PostgreSQL, pruebas en vivo del entorno local y operaciones.
+> Lint, tipos, pruebas unitarias y compilación se ejecutan solos en cada pull request ([`ci.yml`](./.github/workflows/ci.yml)). Las pruebas de Mi Estudio están en `_cuarentena/`.
 
 ---
 

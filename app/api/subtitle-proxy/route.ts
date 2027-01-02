@@ -1,7 +1,10 @@
 import { NextRequest,NextResponse } from 'next/server';
 import { normalizeSubtitles } from '@/lib/uploads/auxiliary';
+import { rateLimit } from '@/lib/api/rate-limit';
 import { legacyMediaUrl } from '@/lib/media/legacy-playback';
 export async function GET(req:NextRequest) {
+ const ip=req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()??'unknown';
+ if(!rateLimit(`${ip}/subtitle-proxy`,120))return NextResponse.json({error:'Too many requests'},{status:429});
  const input=req.nextUrl.searchParams.get('url');if(!input)return NextResponse.json({error:'Missing url'},{status:400});
  const url=legacyMediaUrl(input);
  if(!url)return NextResponse.json({error:'Unauthorized domain'},{status:403});

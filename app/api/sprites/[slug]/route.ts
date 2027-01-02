@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/api/rate-limit";
 import { legacyMediaUrl } from "@/lib/media/legacy-playback";
 
 export async function GET(
-  _req: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!rateLimit(`${ip}/sprites`, 240)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   const { slug } = await params;
   if (!slug || !/^[\w-]+$/.test(slug)) {
     return NextResponse.json({ error: "Invalid slug" }, { status: 400 });

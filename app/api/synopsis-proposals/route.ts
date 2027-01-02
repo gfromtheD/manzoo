@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   if (error) {
     console.error("[api/synopsis-proposals POST]", error.code, error.message);
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

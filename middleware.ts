@@ -35,7 +35,8 @@ export async function middleware(request: NextRequest) {
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) {
     console.error("Missing Supabase env vars — denying all requests");
-    return NextResponse.redirect(new URL("/", request.url));
+    // Sin redirigir: «/» volvería a pasar por aquí y el navegador entraría en un bucle.
+    return new NextResponse("Falta configurar Supabase (ver README).", { status: 503 });
   }
 
   const supabase = createServerClient(

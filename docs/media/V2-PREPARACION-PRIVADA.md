@@ -12,11 +12,11 @@ Fecha: 2026-10-11. **PREPARADO; NO EJECUTADO. V.1 ABIERTA.** Este documento regi
 
 | Requisito | Estado observado | Efecto real |
 |---|---|---|
-| Identidad SSH independiente | Pendiente respuesta Host Ilimitado; TOFU fijado | Bloquea nuevas modificaciones administrativas por esta ruta; no repetir keyscan como verificación |
-| gmaadmin/clave/sudo | Verificados en V.1 | No repetir creación/instalación de claves; confirmar sesión vigente inmediatamente antes de modificar |
+| Identidad SSH independiente | Pendiente respuesta <proveedor>; TOFU fijado | Bloquea nuevas modificaciones administrativas por esta ruta; no repetir keyscan como verificación |
+| <usuario-admin>/clave/sudo | Verificados en V.1 | No repetir creación/instalación de claves; confirmar sesión vigente inmediatamente antes de modificar |
 | Excepción de dependencia | Propuesta, no aprobada | V.2 no se ejecuta mientras V.1 abierta sin excepción explícita |
-| Inventario fresco de host y cambios/recovery | Lecturas previas guardadas; root/password intactos, noVNC login no probado | Read-only inmediato antes de modificar. Ante datos/servicios ajenos, detener. Reboot/hardening de SSH exige recuperación probada y permiso específico |
-| Firewall/protección del laboratorio | UFW inactivo y políticas ACCEPT en lectura previa; panel desactivado informado | Aprobar defensa antes de arrancar nuevos servicios; mantener22 operativo y confirmar segunda sesión. Nunca aprovechar firewall inactivo para exponer aplicaciones |
+| Inventario fresco de host y cambios/recovery | Lecturas previas guardadas en privado | Read-only inmediato antes de modificar. Ante datos/servicios ajenos, detener. Reboot/hardening de SSH exige recuperación probada y permiso específico |
+| Firewall/protección del laboratorio | Ver estado del cortafuegos y de SSH en las notas privadas del operador | Aprobar defensa antes de arrancar nuevos servicios; mantener22 operativo y confirmar segunda sesión. Nunca aprovechar firewall inactivo para exponer aplicaciones |
 | 27 entradas vulnerables/2 críticas GMA | Sin remediar | Bloquea exposición externa y contenido/datos reales; no se declara que todos los avisos sean vulnerabilidades de PeerTube. Ensayo privado solo con operadores/datos sintéticos, sin URLs/medios arbitrarios |
 | Backups externos definitivos | Aplazados, no implementados | No bloquean ensayo privado recuperable; sí contenido irrepetible, V.13 y aceptación pública |
 | Dominio definitivo/DNS/TLS público | Sin dominio propio confirmado | No bloquea instancia **desechable** loopback; bloquea instancia duradera y V.5 público |
@@ -25,9 +25,9 @@ Fecha: 2026-10-11. **PREPARADO; NO EJECUTADO. V.1 ABIERTA.** Este documento regi
 
 ## Identidad y canal de recuperación
 
-Esperar la respuesta de soporte con origen independiente de la Ed25519 `SHA256:jo9VT5Z9U3L4Yq5VdBdCRXPr2uc15Yo3JLI3gX2eDi8`. Conservar ticket/fecha/procedencia y comparar exactamente con pin local. Un resultado diferente bloquea operaciones; no reemplazar known_hosts. Root existente y gmaadmin son accesos comprobados, no certificación de noVNC. No hay contraseña que enviar al chat.
+Esperar la respuesta de soporte con origen independiente de la Ed25519 `<huella>`. Conservar ticket/fecha/procedencia y comparar exactamente con pin local. Un resultado diferente bloquea operaciones; no reemplazar known_hosts. Root existente y <usuario-admin> son accesos comprobados, no certificación de noVNC. No hay contraseña que enviar al chat.
 
-Antes de una acción autorizada, confirmar gmaadmin, sudo interactivo y segunda sesión sin cerrar root; comprobar que las lecturas de filesystem/listeners/unidades actuales siguen sin datos/servicios ajenos. El usuario teclea passphrase/contraseña solo en Terminal. No reutilizar el permiso anterior para nuevos cambios de SSH/root.
+Antes de una acción autorizada, confirmar <usuario-admin>, sudo interactivo y segunda sesión sin cerrar root; comprobar que las lecturas de filesystem/listeners/unidades actuales siguen sin datos/servicios ajenos. El usuario teclea passphrase/contraseña solo en Terminal. No reutilizar el permiso anterior para nuevos cambios de SSH/root.
 
 ## Secuencia V.2 privada propuesta (sin ejecutar)
 
@@ -35,9 +35,9 @@ Antes de una acción autorizada, confirmar gmaadmin, sudo interactivo y segunda 
 |---|---|---|---|
 | V2.P1 | Leer OS/kernel, CPU/RAM/disco/inodos, sockets, reglasIPv4/IPv6, failed units y paquetes presentes | Lectura, sin apt update/reboot ni dumps de credenciales. Capturar diferencias respecto a V.1 | Detener ante servicios/datos ajenos; no reinstalar Ubuntu |
 | V2.P2 | Guardar configuración administrativa existente en copia privada del Mac: SSH/UFW/servicios a modificar, lista/versiones de paquetes, ownership/permisos | No se configura backup definitivo. Datos sensibles0600, fueraGit. Confirmar qué existe, no asumir un snapshot del proveedor | Manifest/reporte verificado antes de modificar; root intacto. No incluir shadow/passwords/env de terceros |
-| V2.P3 | Aplicar defensa autorizada: conservar22; denegar ingreso nuevo a aplicaciones, DB y Redis, tambiénIPv6 | Firewall puede perder acceso. Aprobación separada con reglas exactas; no cambio del firewall del panel simultáneo | Mantener sesión root, permitir22 **antes** de default-deny/enable; segundo login gmaadmin y sudo. Ante fallo revertir solo reglas creadas desde sesión existente; no reset global |
+| V2.P3 | Aplicar defensa autorizada: conservar22; denegar ingreso nuevo a aplicaciones, DB y Redis, tambiénIPv6 | Firewall puede perder acceso. Aprobación separada con reglas exactas; no cambio del firewall del panel simultáneo | Mantener sesión root, permitir22 **antes** de default-deny/enable; segundo login <usuario-admin> y sudo. Ante fallo revertir solo reglas creadas desde sesión existente; no reset global |
 | V2.P4 | Preparar actualización/parches y dependencias a partir de simulación apt y artefactos oficiales/versionados | Paquetes pueden activar/reiniciar servicios. Aprobar lista/versiones/tamaño y efecto de postinst antes de instalar; no upgrade/dist-upgrade/autoremove/sshd upgrade incidental | No ejecutar removals sugeridas ni reboots automáticos. Si cambia SSH/kernel o hay servicios ajenos, dividir en acción con aprobación específica. Registrar resultado; rollback de paquete no se promete sin versión previa disponible |
-| V2.P5 | Crear identidades de servicio no-login `peertube` y `gma-media`, rutas nuevas separadas | Cambios de cuentas/permisos requieren autorización. Rechazar cuentas/rutas ya existentes no atribuidas | Root/gmaadmin/sudoers inalterados. HomePeerTube `/var/www/peertube`, config0750, secrets0600; GMA `/srv/gma-media-lab`, sin datos productivos |
+| V2.P5 | Crear identidades de servicio no-login `peertube` y `gma-media`, rutas nuevas separadas | Cambios de cuentas/permisos requieren autorización. Rechazar cuentas/rutas ya existentes no atribuidas | Root/<usuario-admin>/sudoers inalterados. HomePeerTube `/var/www/peertube`, config0750, secrets0600; GMA `/srv/gma-media-lab`, sin datos productivos |
 | V2.P6 | Confirmar NTP, límites de proceso/FFmpeg, disco y listeners tras cada cambio | Reboot pendiente NO automático. No apertura80/443 | ConcurrenciaFFmpeg1/threads1; admitir solo si disco>=15%libre. El ensayo de reinicio de V.2 queda pendiente hasta permiso y recuperación probada |
 
 Primera regla de firewall propuesta: conservar el acceso actual22/TCP sin estrechar origen hasta conocer CIDR administrativo y recuperación. Restricción a CIDR requiere aprobación distinta; no fijar un IP de salida del Mac no comprobado. No copiar estos pasos como un shell monolítico ni ejecutar `ufw reset`, cerrar root/password, cambiar puertoSSH o activar hardening global como parte incidental.
@@ -48,7 +48,7 @@ Presupuesto inicial propuesto: originales10GiB + spool10GiB + HLS10GiB + scratch
 
 ## V.3 privada: bases independientes
 
-Después del alcance privado V.2 autorizado/aceptado: instalar PG/Redis oficiales compatibles en loopback, impedir arranque con bind público y verificar puerto antes de continuar. PeerTube usa DB nueva `peertube_gma_lab`, rol restringido `peertube_lab`, `pg_trgm`/`unaccent`; Redis propio protegido. No tablas PeerTube en Supabase ni rol/datos GMA compartidos. Credenciales nuevas fueraGit; no passwords del dump local ni de root/gmaadmin. V.3 requiere permiso de instalación/configuración separado. Antes de ensayar recuperación de DB, usar **base nueva** y datos sintéticos, sin repetir el ensayo ya cerrado de V.1.
+Después del alcance privado V.2 autorizado/aceptado: instalar PG/Redis oficiales compatibles en loopback, impedir arranque con bind público y verificar puerto antes de continuar. PeerTube usa DB nueva `peertube_gma_lab`, rol restringido `peertube_lab`, `pg_trgm`/`unaccent`; Redis propio protegido. No tablas PeerTube en Supabase ni rol/datos GMA compartidos. Credenciales nuevas fueraGit; no passwords del dump local ni de root/<usuario-admin>. V.3 requiere permiso de instalación/configuración separado. Antes de ensayar recuperación de DB, usar **base nueva** y datos sintéticos, sin repetir el ensayo ya cerrado de V.1.
 
 ## V.4 privada: motor oficial desechable
 

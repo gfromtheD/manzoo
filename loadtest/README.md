@@ -39,4 +39,4 @@ gh workflow run carga.yml -f escenario=ver -f forma=estres -f usuarios=100 -f ma
 Formas: `carga` (sube y se mantiene), `estres` (escalones de un cuarto hasta el total), `pico` (de pocos a todos en 10 s).
 
 Mientras dura, el servidor se observa con Netdata en el VPS (solo accesible desde dentro:
-`ssh -L 19999:127.0.0.1:19999 gmaadmin@77.42.52.127` y abrir http://localhost:19999).
+`ssh -L 19999:127.0.0.1:19999 <usuario-admin>@<IP-del-VPS>` y abrir http://localhost:19999).

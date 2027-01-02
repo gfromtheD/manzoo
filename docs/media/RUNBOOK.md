@@ -140,7 +140,7 @@ Quedan para VPS: TLS/CORS/IPv6/firewall público, SSRF/DNS, credenciales/config 
 
 ## V.1 — acceso verificado y preflight pendiente, sin instalaciones
 
-[V1-PREFLIGHT.md](V1-PREFLIGHT.md) registra observaciones y permisos. Usuario autorizó exclusivamente clave/gmaadmin/sudo/authorized_keys. La clave privada cifrada permanece en el Mac y nunca se incorpora a Git, backups de fuentes, VPS o informes. Root, firewall y configuración SSH se mantienen. La huella aceptada por el usuario se fija por TOFU; **verificación independiente todavía pendiente**. No tratar otra consulta SSH como canal independiente.
+[V1-PREFLIGHT.md](V1-PREFLIGHT.md) registra observaciones y permisos. Usuario autorizó exclusivamente clave/<usuario-admin>/sudo/authorized_keys. La clave privada cifrada permanece en el Mac y nunca se incorpora a Git, backups de fuentes, VPS o informes. Root, firewall y configuración SSH se mantienen. La huella aceptada por el usuario se fija por TOFU; **verificación independiente todavía pendiente**. No tratar otra consulta SSH como canal independiente.
 
 ### Acceso operativo
 
@@ -150,7 +150,7 @@ En Terminal del Mac:
 ssh manzoo-vps
 ```
 
-Alias: `gmaadmin@77.42.52.127:22`, identidad Ed25519 dedicada, host checking estricto con archivo dedicado, sin fallback a contraseña SSH ni forwarding. Cuando pida la passphrase de la clave, introducirla únicamente en Terminal. Después:
+Alias: `<usuario-admin>@<IP-del-VPS>:22`, identidad Ed25519 dedicada, host checking estricto con archivo dedicado, sin fallback a contraseña SSH ni forwarding. Cuando pida la passphrase de la clave, introducirla únicamente en Terminal. Después:
 
 ```sh
 id
@@ -159,11 +159,11 @@ sudo -n id -u
 sudo -n -l
 ```
 
-La contraseña de sudo es la de gmaadmin; solo Terminal. Se verificaron UID1000/grupo sudo, sudo UID0 y `(ALL : ALL) ALL`. No NOPASSWD ni rotación/desactivación root. Dejar la sesión root de recuperación abierta hasta completar cambios autorizados posteriores. Una discrepancia de host key bloquea acciones: no borrar known_hosts ni usar StrictHostKeyChecking=no.
+La contraseña de sudo es la de <usuario-admin>; solo Terminal. Se verificaron UID1000/grupo sudo, sudo UID0 y `(ALL : ALL) ALL`. No NOPASSWD ni rotación/desactivación root. Dejar la sesión root de recuperación abierta hasta completar cambios autorizados posteriores. Una discrepancia de host key bloquea acciones: no borrar known_hosts ni usar StrictHostKeyChecking=no.
 
 ### Comprobaciones y bloqueos
 
-Ubuntu24.04.5/KVM/x86_64, 8vCPU, RAM15,25GiB/sin swap, raíz231,44GiB/229,15GiB libres; SSH:22 IPv4/IPv6, DNS loopback. UFW inactivo, iptables ACCEPT; firewall del panel desactivado según usuario. Reinicio pendiente, no ejecutado. No hay app/DB/Redis/PeerTube escuchando en la muestra; no demuestra aislamiento contractual ni capacidad de100 espectadores.
+Ubuntu24.04.5/KVM/x86_64, 8vCPU, RAM15,25GiB/sin swap, raíz231,44GiB/229,15GiB libres; Red, SSH y cortafuegos: ver estado del cortafuegos y de SSH en las notas privadas del operador. Reinicio pendiente, no ejecutado. No hay app/DB/Redis/PeerTube escuchando en la muestra; no demuestra aislamiento contractual ni capacidad de100 espectadores.
 
 PeerTube v8.3.1 fijado, tar.xz solo local con SHA `b2026b99ee6a2e07098230bb68fafbad634b44ce5a67a3e48e0b163ba9b5304a`; manifest de procedencia conservado. pnpm>=10.9/packageManager10.15.1. Contratos locales repetidos 2/2 y schema offline; no instancia real.
 
@@ -200,7 +200,7 @@ D-VPS-TEST-01 aprobada: backups externos definitivos aplazados. Ensayo local69ta
 
 [V2-PREPARACION-PRIVADA.md](V2-PREPARACION-PRIVADA.md) es el procedimiento preparado con riesgos y comprobaciones. **EX-VPS-PRIVATE-01 PENDIENTE**: ejecutar solo V.2–V.4 privados con V.1 abierta, después de identidadindependiente y aprobación de cada modificación. No interpretar D-VPS-TEST-01 como permiso automático para saltar dependencias. V.5 público no se ejecuta; alcance privado futuro V.5–V.9 exige autorización distinta antes de cambiar esa dependencia.
 
-Bloqueos para iniciar: confirmación independiente Ed25519, EXexplícita, inventario/recovery y reglas/paquetes/cuentas/lotes concretos aprobados. gmaadmin/sudo ya verificados, no recrearlos. Antes de modificar, confirmar acceso actual sin cerrar root. Firewall aún inactivo en evidencia previa, no es defensa válida del laboratorio; preparar reglasmanteniendo22 y sin abrir80/443. Reboot/endurecerSSH requieren recuperación probada y permiso específico. Contrato/egress pendiente; no prometer descargas/coste/capacidad.
+Bloqueos para iniciar: confirmación independiente Ed25519, EXexplícita, inventario/recovery y reglas/paquetes/cuentas/lotes concretos aprobados. <usuario-admin>/sudo ya verificados, no recrearlos. Antes de modificar, confirmar acceso actual sin cerrar root. Firewall aún inactivo en evidencia previa, no es defensa válida del laboratorio; preparar reglasmanteniendo22 y sin abrir80/443. Reboot/endurecerSSH requieren recuperación probada y permiso específico. Contrato/egress pendiente; no prometer descargas/coste/capacidad.
 
 Validación **offline**, no arranca PeerTube ni contactosVPS:
 

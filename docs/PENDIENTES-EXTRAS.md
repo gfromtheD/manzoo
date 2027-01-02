@@ -73,7 +73,7 @@ Todo el diseño móvil se comprobó con simulación de pantalla táctil y captur
 - [~] Comprobar tabletas y ventanas de escritorio estrechas (cambio de flechas laterales a pill). **De G (4/11/2026).**
 - [~] Revisar la «mancha oscura» detrás del reproductor en escritorio que se comentó: se quitó la sombra grande del vídeo como causa probable, pero no se llegó a reproducir; falta confirmar dónde se ve y con qué ventana. **De G (4/11/2026):** no se reproduce aquí; G debe decir dónde la ve si vuelve a salir.
 
-Cómo ver la versión local en el móvil: misma red Wi-Fi en `http://192.168.1.142:3000` (puede requerir abrir el puerto 3000 en el cortafuegos de Windows) o por Tailscale en `http://100.90.143.117:3000`.
+Cómo ver la versión local en el móvil: misma red Wi-Fi en `http://<IP-local>:3000` (puede requerir abrir el puerto 3000 en el cortafuegos de Windows) o por Tailscale en `http://<IP-Tailscale>:3000`.
 
 ## EXT-06 — Mejoras de diseño que se dejaron fuera
 

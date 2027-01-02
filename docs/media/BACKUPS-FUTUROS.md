@@ -8,7 +8,7 @@ Recurso indicado por el usuario, todavía **no inspeccionado ni aprovisionado pa
 
 Antes de implementar: identificar IP/alias/huella independiente del host casero; verificar SSH/SFTP, espacio real, salud/montaje del HDD, conectividad, permisos, retención y destino exacto.400GB nominales no son espacio libre ni capacidad certificada. Reservar espacio para crecimiento/retención y scratch de mantenimiento; no confiar en compresión del vídeo.
 
-Cuenta backup restringida al directorio, clave dedicada, SSH host checking y repositorio cifrado. No reutilizar clave gmaadmin ni contraseña root. No exponer SSH casero a Internet sin diseño/aprobación de red; preferir acceso restringido/red privada aprobada. SFTP con permisos de escritura también puede permitir borrar: no llamarlo immutable/append-only. Separar privilegios de ingestión/mantenimiento y conservar una copia independiente.
+Cuenta backup restringida al directorio, clave dedicada, SSH host checking y repositorio cifrado. No reutilizar clave <usuario-admin> ni contraseña root. No exponer SSH casero a Internet sin diseño/aprobación de red; preferir acceso restringido/red privada aprobada. SFTP con permisos de escritura también puede permitir borrar: no llamarlo immutable/append-only. Separar privilegios de ingestión/mantenimiento y conservar una copia independiente.
 
 Alcance futuro: configuraciones/manifests, dumps consistentes PG GMA y PeerTube separados, originales/HLS/aux y estado de spool/generaciones cuando sean necesarios para recuperación. Las claves de cifrado/firma se custodian separadamente en copia cifrada protegida; nunca únicamente dentro del repositorio que necesitan descifrar.
 

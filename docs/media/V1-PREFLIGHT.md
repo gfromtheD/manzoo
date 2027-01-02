@@ -6,16 +6,16 @@ Fecha: 2026-10-11. **EN CURSO / NO CERRADO.** Solo V.1; no se inicia V.2. Fases 
 
 | Área | Resultado real | Pendiente para aceptación |
 |---|---|---|
-| VPS | Host Ilimitado, producto 5515 / VM 106, IPv4 `77.42.52.127`; hostname Ubuntu `xptawLk3` | Contrastar recursos con el contrato del panel |
-| SSH | Root por contraseña comprobado por el usuario; segunda conexión `ssh manzoo-vps` autenticada mediante **publickey**, usuario `gmaadmin` | Confirmación independiente del proveedor de la host key |
-| Huella del servidor | Ed25519 `SHA256:jo9VT5Z9U3L4Yq5VdBdCRXPr2uc15Yo3JLI3gX2eDi8`; coincide con la aceptada por el usuario y la leída en el servidor | **TOFU, NO identidad certificada**. Dos lecturas SSH no son dos canales independientes |
+| VPS | <proveedor>, producto <producto> / VM <VM>, IPv4 `<IP-del-VPS>`; hostname Ubuntu `<hostname>` | Contrastar recursos con el contrato del panel |
+| SSH | Acceso inicial comprobado por el usuario; segunda conexión `ssh manzoo-vps` autenticada mediante **publickey**, usuario `<usuario-admin>` | Confirmación independiente del proveedor de la host key |
+| Huella del servidor | Ed25519 `<huella>`; coincide con la aceptada por el usuario y la leída en el servidor | **TOFU, NO identidad certificada**. Dos lecturas SSH no son dos canales independientes |
 | Clave dedicada del Mac | Ed25519 cifrada con passphrase, fichero privado 0600; par público/privado concordante; clave privada nunca copiada | Conservar protección local; no registrar passphrase |
-| Operador | `gmaadmin` UID 1000 / grupo sudo 27; authorized_keys contiene exclusivamente la pública GMA, propietario correcto, directorio 0700 / fichero 0600 | Sudo comprobado: UID 0, política `(ALL : ALL) ALL`, con contraseña |
+| Operador | `<usuario-admin>` UID 1000 / grupo sudo 27; authorized_keys contiene exclusivamente la pública GMA, propietario correcto, directorio 0700 / fichero 0600 | Sudo comprobado: UID 0, política `(ALL : ALL) ALL`, con contraseña |
 | Sistema | Ubuntu **24.04.5 LTS**, x86_64/KVM, kernel **6.8.0-138-generic** | Reinicio requerido, NO realizado; plan/ventana requieren autorización |
 | CPU/RAM | **8 vCPU**, Xeon Gold 5412U presentado por KVM; RAM 16.371.228.672 bytes (**15,25 GiB**), sin swap | No demuestra cores físicos dedicados ni capacidad de espectadores |
 | Disco | `/dev/sda` 240 GiB; raíz ext4 **231,44 GiB** útiles, **229,15 GiB** disponibles, uso/inodos 1% | Presupuesto originales/HLS/spool/scratch/backup y alerta 15% en fases posteriores |
 | Red | eth0 IPv4 /32, ruta onlink; IPv6 link-local, sin ruta global observada | Egress/transferencia contractual y benchmark pendientes; hostname de panel no resuelve desde el Mac |
-| Firewall | UFW inactivo, iptables IPv4/IPv6 políticas ACCEPT, nft sin reglas observadas; proveedor desactivado según panel comunicado | Ninguna regla cambiada. No hay aislamiento de red certificado |
+| Firewall | Ver estado del cortafuegos y de SSH en las notas privadas del operador | Ninguna regla cambiada. No hay aislamiento de red certificado |
 | Listeners | SSH en IPv4/IPv6 :22 y DNS de sistema loopback; sin listeners de aplicación/DB/Redis/PeerTube observados | El inventario local no sustituye certificación externa de puertos |
 | Staging | Usuario identifica `manzoo.vercel.app` como dirección actual; no confirma dominio propio. Operador SSH existe; cuentas/hosts de staging no | Dominio definitivo pendiente; preparar arquitectura sin DNS/certificados/exposición |
 | Backup | Ensayo local COMPLETADO, evidencias/snapshot544fuentes conservados, no repetir | Soluciones externas aplazadas/NO implementadas; gate real/V.13 permanece |
@@ -25,15 +25,15 @@ Fecha: 2026-10-11. **EN CURSO / NO CERRADO.** Solo V.1; no se inicia V.2. Fases 
 
 ## Acceso realmente configurado y excepción autorizada
 
-El usuario aceptó personalmente la huella inicial en Terminal y accedió como root. La verificación independiente noVNC/proveedor **continúa pendiente**; no se presenta el keyscan ni la lectura SSH como certificación. El usuario autorizó expresamente crear `gmaadmin`, añadir sudo, instalar solo la pública y fijar permisos manteniendo root, firewall y sshd intactos. Esta autorización acota una preparación de acceso adelantada a V.1; **no autoriza el resto de V.2**. Se usa la confianza TOFU existente, fijada en archivo dedicado, y no se reduce la comprobación de host.
+El usuario aceptó personalmente la huella inicial en Terminal y accedió como root. La verificación independiente noVNC/proveedor **continúa pendiente**; no se presenta el keyscan ni la lectura SSH como certificación. El usuario autorizó expresamente crear `<usuario-admin>`, añadir sudo, instalar solo la pública y fijar permisos manteniendo root, firewall y sshd intactos. Esta autorización acota una preparación de acceso adelantada a V.1; **no autoriza el resto de V.2**. Se usa la confianza TOFU existente, fijada en archivo dedicado, y no se reduce la comprobación de host.
 
 - Mac: `~/.ssh/gma_filmo_vps_ed25519`, Ed25519 cifrada con bcrypt y passphrase introducida exclusivamente por el usuario. Privada 0600, pública 0644, `.ssh` 0700. No se sobrescribieron otras claves.
-- Huella **pública del cliente**: `SHA256:M++R+F22q252IN3YeZI0NzKN0qKq/mmwgwTb3bRUYJQ`. No confundir con la huella del servidor.
-- Alias `manzoo-vps` en `~/.ssh/config` 0600: HostName IP, puerto 22, User gmaadmin, IdentityFile dedicado, IdentitiesOnly yes, PreferredAuthentications publickey, PasswordAuthentication/KbdInteractiveAuthentication no, StrictHostKeyChecking yes, UpdateHostKeys no, HostKeyAlgorithms ssh-ed25519, ForwardAgent/ForwardX11 no, ClearAllForwardings yes, AddKeysToAgent/UseKeychain no. Timeout 10 s. No cambios en el SSH del servidor.
+- Huella **pública del cliente**: `<huella>`. No confundir con la huella del servidor.
+- Alias `manzoo-vps` en `~/.ssh/config` 0600: HostName IP, puerto 22, User <usuario-admin>, IdentityFile dedicado, IdentitiesOnly yes, PreferredAuthentications publickey, PasswordAuthentication/KbdInteractiveAuthentication no, StrictHostKeyChecking yes, UpdateHostKeys no, HostKeyAlgorithms ssh-ed25519, ForwardAgent/ForwardX11 no, ClearAllForwardings yes, AddKeysToAgent/UseKeychain no. Timeout 10 s. No cambios en el SSH del servidor.
 - `~/.ssh/gma_filmo_vps_known_hosts` 0600 fija únicamente la Ed25519 aceptada por el usuario; el known_hosts original se conserva. El archivo dedicado no acredita un canal independiente.
-- VPS: usuario `/bin/bash` con home; `.ssh` 0700 y authorized_keys 0600, ambos gmaadmin:gmaadmin. Contraseña propia introducida directamente en Terminal (`passwd` confirmó éxito). `visudo -c` correcto; **no** NOPASSWD ni cambios en sudoers.
-- Segunda sesión desde el Mac: el diagnóstico confirma `Authenticated to 77.42.52.127 ... using "publickey"` y prompt `gmaadmin@xptawLk3`. No hubo fallback a contraseña SSH. Root original sigue abierto.
-- Sudo **operativo y realmente probado**: el usuario introdujo su contraseña en Terminal para `sudo -v`; `sudo -n id -u` devolvió **0** y `sudo -n -l` confirmó `(ALL : ALL) ALL`. El prompt de gmaadmin se recuperó. Informe privado `admin-sudo-20261011.log`. La comprobación posterior repitió host-policy/firewall y visudo: valores intactos y una sola clave autorizada; `access-postcheck-20261011.log`.
+- VPS: usuario `/bin/bash` con home; `.ssh` 0700 y authorized_keys 0600, ambos <usuario-admin>:<usuario-admin>. Contraseña propia introducida directamente en Terminal (`passwd` confirmó éxito). `visudo -c` correcto; **no** NOPASSWD ni cambios en sudoers.
+- Segunda sesión desde el Mac: el diagnóstico confirma `Authenticated to <IP-del-VPS> ... using "publickey"` y prompt `<usuario-admin>@<hostname>`. No hubo fallback a contraseña SSH. Root original sigue abierto.
+- Sudo **operativo y realmente probado**: el usuario introdujo su contraseña en Terminal para `sudo -v`; `sudo -n id -u` devolvió **0** y `sudo -n -l` confirmó `(ALL : ALL) ALL`. El prompt de <usuario-admin> se recuperó. Informe privado `admin-sudo-20261011.log`. La comprobación posterior repitió host-policy/firewall y visudo: valores intactos y una sola clave autorizada; `access-postcheck-20261011.log`.
 
 Si una futura conexión denuncia cambio de host key, detenerse y contrastar con soporte; no eliminar known_hosts ni aceptar una clave nueva automáticamente. Para confirmar identidad, usar el ticket preparado en `SOLICITUD-SOPORTE-V1.md`, desde el panel HTTPS autenticado. No es necesario insistir en noVNC para conectarse; sí hace falta un canal independiente para certificar la identidad.
 
@@ -42,12 +42,12 @@ Si una futura conexión denuncia cambio de host key, detenerse y contrastar con 
 Informe privado `work/vps-preflight/remote-readonly-20261011.log`: OS/kernel/CPU/KVM, free/df/inodos/lsblk, ip/ss, UFW/nft/iptables IPv4 e IPv6, sshd -T, estado/NTP/timers/mounts. El informe precede a la creación del usuario: su `GMAADMIN_ABSENT` acredita el estado inicial, no el estado final.
 
 - 0 unidades fallidas; reloj sincronizado/NTP activo. Reinicio pendiente por libc6, linux-image-6.8.0-146-generic y linux-base; **no reiniciado**.
-- sshd efectivo permite root/password/pubkey, X11 y TCP forwarding. No se endureció ni modificó. Se necesita política autorizada posterior, probando recuperación antes de retirar métodos actuales.
+- Política SSH: ver estado del cortafuegos y de SSH en las notas privadas del operador. Cualquier endurecimiento necesita permiso y recuperación probada.
 - No aparecen node/pnpm/psql/redis-server/ffmpeg en PATH; Python sí. Esto no sustituye un inventario de todos los paquetes.
 - 17 timers; `dpkg-db-backup.timer` protege la base de paquetes, **no GMA/Auth/media**. No se identificó un backup de aplicación. Los snapshots del proveedor no pueden inferirse a partir de esos timers.
 - No speedtest, carga, apt update/upgrade, instalaciones, cambios DNS/firewall/sshd, reinicio ni restauración remota. No inspección de secretos/env remotos.
 
-Evidencias privadas: `local-key-checks.json`, `remote-admin-create-20261011.log`, `admin-sudo-20261011.log` y `access-postcheck-20261011.log`. Los informes no contienen claves privadas ni contraseñas. Las lecturas autorizadas y la creación de gmaadmin son las únicas operaciones remotas de este avance.
+Evidencias privadas: `local-key-checks.json`, `remote-admin-create-20261011.log`, `admin-sudo-20261011.log` y `access-postcheck-20261011.log`. Los informes no contienen claves privadas ni contraseñas. Las lecturas autorizadas y la creación de <usuario-admin> son las únicas operaciones remotas de este avance.
 
 ## Propuesta de staging — no son recursos existentes
 
@@ -69,7 +69,7 @@ La DB GMA de staging debe ser separada del proyecto Supabase alojado y de PeerTu
 
 ### Cuentas técnicas propuestas
 
-- Operador real `gmaadmin`: creado y añadido al grupo sudo por autorización expresa del usuario en V.1. Clave dedicada instalada; segunda conexión por clave probada. La política de sudo se conserva sin cambios. noVNC está disponible en panel pero su login falló: no dar por probado ese canal de recuperación. Root/password continúan operativos; no desactivarlos en V.1.
+- Operador real `<usuario-admin>`: creado y añadido al grupo sudo por autorización expresa del usuario en V.1. Clave dedicada instalada; segunda conexión por clave probada. La política de sudo se conserva sin cambios. noVNC está disponible en panel pero su login falló: no dar por probado ese canal de recuperación. Root/password continúan operativos; no desactivarlos en V.1.
 - Usuarios Linux de servicio `peertube` y `gma-media`: sin login interactivo, directorios y unidades separados. Pasarela y executor bajo identidad GMA, no root. Crear en fases de sistema/despliegue, no ahora.
 - PG `peertube_staging` / rol restringido PeerTube y Redis propio: V.3. Sin roles/schemas compartidos con GMA.
 - Cuenta de aplicación PeerTube `gma-media-staging` no administradora y canal técnico: V.6; cuenta admin de instalación separada, guardada en gestor seguro. No inventar ahora channel ID ni OAuth.
@@ -78,7 +78,7 @@ La DB GMA de staging debe ser separada del proyecto Supabase alojado y de PeerTu
 
 ## Backup del proveedor: confirmado públicamente, contrato pendiente
 
-La [oferta oficial de Host Ilimitado](https://www.hostilimitado.com/servidores-vps?language=english) describe snapshots para restaurar una imagen guardada y crear otro cloud server. Eso **no confirma** que el plan contratado los incluya, su precio, retención, consistencia o que exista un snapshot actual. La información comercial también menciona backup; se debe contrastar en el servicio real del panel o soporte.
+La [oferta oficial de <proveedor>](https://www.hostilimitado.com/servidores-vps?language=english) describe snapshots para restaurar una imagen guardada y crear otro cloud server. Eso **no confirma** que el plan contratado los incluya, su precio, retención, consistencia o que exista un snapshot actual. La información comercial también menciona backup; se debe contrastar en el servicio real del panel o soporte.
 
 El otro agente que accede al panel puede consultar, sin pulsar crear/restaurar/reinstalar: producto/plan exacto, CPU/RAM/discos/transferencia, pestañas backup/snapshot, fechas/estado/retención/coste y opción restaurar como nuevo servidor. No descargar secretos ni exponer URL de consola temporal. Falta autorización antes de crear snapshots facturables o que puedan pausar I/O; ningún reboot/reinstalación/revert del VPS actual.
 
@@ -110,7 +110,7 @@ Reportes privados: `work/vps-preflight/restore-saved-backup-final-20261011.log`,
 
 ### Restauración externa — pendiente, no autorizada
 
-Identificar desde soporte backup real del producto5515/VM106: fecha, alcance, consistencia PG, retención/coste, destino cifrado y posibilidad de restaurar **como nueva VM**. Nunca revertir `77.42.52.127` ni copiar datos reales de producción. Fuente/destino/coste y toda acción remota requieren permiso separado. RPO24h/RTO4h son propuestas a aprobar y medir. No extrapolar el tiempo de esta fixture ni confundir snapshot de VM con backup consistente de GMA/Auth/objetos.
+Identificar desde soporte backup real del producto<producto>/VM<VM>: fecha, alcance, consistencia PG, retención/coste, destino cifrado y posibilidad de restaurar **como nueva VM**. Nunca revertir `<IP-del-VPS>` ni copiar datos reales de producción. Fuente/destino/coste y toda acción remota requieren permiso separado. RPO24h/RTO4h son propuestas a aprobar y medir. No extrapolar el tiempo de esta fixture ni confundir snapshot de VM con backup consistente de GMA/Auth/objetos.
 
 ## PeerTube fijado y procedencia
 
@@ -132,11 +132,11 @@ Rama/HEAD y staging intactos. Cambios de producto, lock y migraciones anteriores
 
 ## Aprobaciones y requisitos pendientes
 
-**Ya autorizados y ejecutados:** clave local cifrada, alias con pin TOFU, creación gmaadmin/sudo, instalación exclusiva de pública/permisos y segunda conexión por clave. Sudo también verificado; nuevo ensayo local de restauración autorizado y ejecutado. No hay petición pendiente de contraseña.
+**Ya autorizados y ejecutados:** clave local cifrada, alias con pin TOFU, creación <usuario-admin>/sudo, instalación exclusiva de pública/permisos y segunda conexión por clave. Sudo también verificado; nuevo ensayo local de restauración autorizado y ejecutado. No hay petición pendiente de contraseña.
 
 **Pendientes:**
 
-1. Soporte del proveedor: huella por canal independiente, recursos/egress exactos y política real de snapshots/backups del producto 5515 / VM106. Ticket preparado; el usuario anuncia que lo enviará. **Respuesta pendiente**; el agente no lo envía ni asume confirmación.
+1. Soporte del proveedor: huella por canal independiente, recursos/egress exactos y política real de snapshots/backups del producto <producto> / VM<VM>. Ticket preparado; el usuario anuncia que lo enviará. **Respuesta pendiente**; el agente no lo envía ni asume confirmación.
 2. Dominio propio todavía sin confirmar; arquitectura propuesta autorizada, dominio definitivo/DB/secretos/cuentas/DNS/exposición pendientes de aprobación. `manzoo.vercel.app` es la dirección actual, no un hostname nuevo de staging.
 3. **Ensayo local completado**, no repetir. Backups externos definitivos aplazados, no implementados; condiciones del proveedor pendientes de soporte. No contratar VM/snapshot ni restaurar remotamente con la autorización local anterior.
 4. Aprobar remediación de dependencias como trabajo separado y comprobar regresiones antes de exposición. No desactivar el gate público.

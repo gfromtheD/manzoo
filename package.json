@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "playwright test --config playwright.unit.config.ts",
     "test:e2e": "playwright test",
     "test:secondary": "playwright test --config playwright.secondary.config.ts",
     "test:support": "playwright test --config playwright.support.config.ts",

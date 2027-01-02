@@ -6,7 +6,7 @@
 
 - **Busca en los [issues](https://github.com/gfromtheD/manzoo/issues)** por si alguien ya está con lo mismo.
 - **Si el cambio es grande** (una función nueva, cambios en la base de datos o en el motor multimedia), abre primero un issue y cuéntalo. Así nadie pierde tiempo.
-- Para fallos de seguridad, **no abras un issue público**: contacta de forma privada con quien mantiene el proyecto.
+- Para fallos de seguridad, **no abras un issue público**: sigue los pasos de [SECURITY.md](./SECURITY.md).
 
 ## Preparar tu entorno
 
@@ -36,7 +36,8 @@ npm run dev
    ```bash
    npm run lint
    npm run test:e2e            # si tocas la interfaz
-   npm run test:media:unit     # si tocas lib/media o lib/studio-media
+   npm run typecheck
+   npm run test:unit
    ```
 4. Abre un **pull request** contra `main` explicando:
    - qué cambia y por qué,

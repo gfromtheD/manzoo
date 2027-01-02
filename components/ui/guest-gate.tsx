@@ -29,7 +29,7 @@ export function GuestGate({
         </div>
         <button
           type="button"
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/?login=1")}
           className="rounded-[0.25rem] bg-[#22B16B] px-7 py-2.5 text-[0.875rem] font-bold text-[#031A0E] transition-colors hover:bg-[#2AC57A]"
         >
           Iniciar sesión o registrarse

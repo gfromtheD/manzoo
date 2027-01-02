@@ -131,7 +131,7 @@ export default function ConfigurarPerfilPage() {
         <h1 className="mb-1 text-[1.5rem] font-extrabold tracking-[-0.02em] text-white">
           Configura tu perfil
         </h1>
-        <p className="mb-8 text-[0.8125rem] text-[#686868]">
+        <p className="mb-8 text-[0.8125rem] text-[#8A8A8A]">
           Elige cómo quieres que te veamos en Manzoo.
         </p>
 
@@ -148,7 +148,7 @@ export default function ConfigurarPerfilPage() {
         <form onSubmit={handleSave} className="flex flex-col gap-5">
           {/* Name */}
           <div>
-            <label className="mb-1.5 block text-[0.75rem] font-semibold uppercase tracking-widest text-[#585858]">
+            <label className="mb-1.5 block text-[0.75rem] font-semibold uppercase tracking-widest text-[#8A8A8A]">
               Tu nombre
             </label>
             <input
@@ -158,20 +158,20 @@ export default function ConfigurarPerfilPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="¿Cómo te llamas?"
               maxLength={40}
-              className="min-w-0 w-full rounded-md border border-gma-line-strong bg-gma-panel px-4 py-3 text-[1rem] text-white placeholder-[#585858] outline-none transition-colors focus:border-[#22B16B]/60"
+              className="min-w-0 w-full rounded-md border border-gma-line-strong bg-gma-panel px-4 py-3 text-[1rem] text-white placeholder-[#8A8A8A] outline-none transition-colors focus:border-[#22B16B]/60"
               required
             />
-            <p className="mt-1.5 text-[0.75rem] text-[#686868]">Privado: solo lo ves tú.</p>
+            <p className="mt-1.5 text-[0.75rem] text-[#8A8A8A]">Privado: solo lo ves tú.</p>
           </div>
 
           {/* @usuario */}
           {initialUsername && (
             <div>
-              <label htmlFor="username" className="mb-1.5 block text-[0.75rem] font-semibold uppercase tracking-widest text-[#585858]">
+              <label htmlFor="username" className="mb-1.5 block text-[0.75rem] font-semibold uppercase tracking-widest text-[#8A8A8A]">
                 Nombre de usuario
               </label>
               <div className="flex min-w-0 items-center rounded-md border border-gma-line-strong bg-gma-panel px-4 transition-colors focus-within:border-[#22B16B]/60">
-                <span aria-hidden="true" className="text-[1rem] text-[#585858]">@</span>
+                <span aria-hidden="true" className="text-[1rem] text-[#8A8A8A]">@</span>
                 <input
                   id="username"
                   type="text"
@@ -186,7 +186,7 @@ export default function ConfigurarPerfilPage() {
                   className="min-w-0 w-full bg-transparent py-3 pl-0.5 text-[1rem] text-white outline-none"
                 />
               </div>
-              <p id="username-hint" role="status" className={`mt-1.5 text-[0.75rem] ${shownUsernameError ? "text-[#ff7b7b]" : availability === "free" ? "text-[#5FD39A]" : "text-[#686868]"}`}>
+              <p id="username-hint" role="status" className={`mt-1.5 text-[0.75rem] ${shownUsernameError ? "text-[#ff7b7b]" : availability === "free" ? "text-[#5FD39A]" : "text-[#8A8A8A]"}`}>
                 {shownUsernameError
                   ?? (availability === "checking" ? "Comprobando…"
                     : availability === "free" ? `@${candidate} está libre.`
@@ -197,7 +197,7 @@ export default function ConfigurarPerfilPage() {
 
           {/* Color */}
           <div>
-            <p className="mb-3 text-[0.75rem] font-semibold uppercase tracking-widest text-[#585858]">
+            <p className="mb-3 text-[0.75rem] font-semibold uppercase tracking-widest text-[#8A8A8A]">
               Color de perfil
             </p>
             <div className="flex flex-wrap gap-3">

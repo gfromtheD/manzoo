@@ -19,6 +19,8 @@ interface NoticeToast {
   readonly showLoginRequired: () => void;
   /** Aviso de error genérico (p. ej. "no se pudo guardar"). */
   readonly showError: (message: string) => void;
+  /** Confirmación de algo que no se ve en pantalla (p. ej. "enlace copiado"). */
+  readonly showInfo: (message: string) => void;
 }
 
 const LOGIN_MESSAGE = "Inicia sesión para guardar títulos en tu lista.";
@@ -47,6 +49,7 @@ export function useNoticeToast(): NoticeToast {
 
   const showLoginRequired = useCallback(() => show({ message: LOGIN_MESSAGE, showLogin: true }), [show]);
   const showError = useCallback((message: string) => show({ message, showLogin: false }), [show]);
+  const showInfo = showError;
 
   const toast =
     notice !== null
@@ -79,5 +82,5 @@ export function useNoticeToast(): NoticeToast {
         )
       : null;
 
-  return { toast, showLoginRequired, showError };
+  return { toast, showLoginRequired, showError, showInfo };
 }

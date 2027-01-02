@@ -97,7 +97,7 @@ export function LandingHoverPreview({
     onRequestLogin();
   }
 
-  const width = layout?.width ?? previewWidth(anchorBox.width);
+  const width = layout?.width ?? previewWidth(anchorBox.width, window.innerWidth);
   const from = layout?.from;
   const transform = isClosing
     ? "translateY(-4px) scale(0.985)"

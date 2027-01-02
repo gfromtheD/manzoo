@@ -50,10 +50,11 @@ export function DetailHeader({
 
   return (
     <section className="relative isolate -mt-14 pt-14 lg:-mt-[var(--gma-header-h)] lg:pt-[var(--gma-header-h)] lg:min-h-[max(calc(35rem+var(--gma-header-h)),calc(100svh-3.75rem))] lg:overflow-hidden">
+      {/* Móvil en horizontal (`short`): la banda 16:9 no cabe; la imagen queda de fondo, como en escritorio. */}
       {/* Móvil: banda 16:9 a ancho completo (medida en Filmin) que sube por detrás de la cabecera; escritorio: fondo a
           sección completa. En móvil un espaciador 16:9 en el flujo mantiene el contenido donde estaba. */}
       <div
-        className="absolute inset-x-0 top-0 h-[calc(56.25vw+var(--gma-header-h))] overflow-hidden lg:inset-0 lg:h-auto"
+        className="absolute inset-x-0 top-0 h-[calc(56.25vw+var(--gma-header-h))] overflow-hidden short:inset-0 short:h-auto lg:inset-0 lg:h-auto"
         style={{
           maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
@@ -61,11 +62,11 @@ export function DetailHeader({
       >
         <PosterArt fill style={movie.style} title={movie.title} kind={movie.kind} ratio="landscape" imageUrl={movie.imageUrl} />
       </div>
-      <div aria-hidden="true" className="aspect-video w-full lg:hidden" />
+      <div aria-hidden="true" className="aspect-video w-full short:hidden lg:hidden" />
       <div
         aria-hidden="true"
         style={{ maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 100%)" }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[calc(56.25vw+var(--gma-header-h))] bg-[linear-gradient(180deg,transparent_55%,color-mix(in_srgb,var(--gma-bg)_40%,transparent)_100%)] lg:inset-0 lg:h-auto lg:bg-[linear-gradient(90deg,var(--gma-bg)_0%,color-mix(in_srgb,var(--gma-bg)_86%,transparent)_26%,transparent_72%),linear-gradient(180deg,transparent_52%,color-mix(in_srgb,var(--gma-bg)_45%,transparent)_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[calc(56.25vw+var(--gma-header-h))] bg-[linear-gradient(180deg,transparent_55%,color-mix(in_srgb,var(--gma-bg)_40%,transparent)_100%)] short:inset-0 short:h-auto short:bg-[linear-gradient(90deg,var(--gma-bg)_0%,color-mix(in_srgb,var(--gma-bg)_80%,transparent)_45%,color-mix(in_srgb,var(--gma-bg)_60%,transparent)_100%)] lg:inset-0 lg:h-auto lg:bg-[linear-gradient(90deg,var(--gma-bg)_0%,color-mix(in_srgb,var(--gma-bg)_86%,transparent)_26%,transparent_72%),linear-gradient(180deg,transparent_52%,color-mix(in_srgb,var(--gma-bg)_45%,transparent)_100%)]"
       />
 
       {/* Igual que el hero de Inicio: la cabecera es transparente y este degradado oscuro hace legibles los menús sobre
@@ -77,7 +78,7 @@ export function DetailHeader({
         style={{ backgroundImage: "linear-gradient(180deg, color-mix(in srgb, var(--gma-bg) 60%, transparent) 0%, transparent 100%)" }}
       />
 
-      <div className="relative z-[2] flex flex-col px-4 pb-8 pt-16 lg:min-h-[inherit] lg:justify-end lg:px-16 lg:pt-40">
+      <div className="relative z-[2] flex flex-col px-4 pb-8 pt-16 short:pt-4 lg:min-h-[inherit] lg:justify-end lg:px-16 lg:pt-40">
         <div className="flex items-end gap-6">
           <div className="hidden aspect-[2/3] w-32 shrink-0 overflow-hidden rounded-[0.1875rem] shadow-xl lg:block">
             <PosterArt fill style={movie.style} title={movie.title} kind={movie.kind} ratio="portrait" imageUrl={movie.portraitImageUrl ?? movie.imageUrl} />
@@ -85,7 +86,7 @@ export function DetailHeader({
 
           <div className="min-w-0">
             {avgScore !== null && (
-              <div className="mb-5 flex items-center gap-3 lg:mb-2">
+              <div className="mb-5 flex items-center gap-3 short:mb-2 lg:mb-2">
                 <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-[0.1875rem] border border-white px-1.5 text-[1.125rem] font-extrabold leading-none text-white lg:rounded-none lg:text-[1.25rem]">
                   {String(avgScore).replace(".", ",")}
                 </span>

@@ -227,7 +227,7 @@ function ActionRow({
       </div>
       <div className="min-w-0 flex-1 break-words">
         <div className="text-[0.875rem] font-semibold text-white">{label}</div>
-        <div className="text-[0.75rem] text-[#585858]">{description}</div>
+        <div className="text-[0.75rem] text-[#8A8A8A]">{description}</div>
       </div>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A4A5E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </button>

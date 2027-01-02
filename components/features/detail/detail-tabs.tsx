@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 
 export interface DetailTabItem<T extends string> {
   readonly id: T;
@@ -24,6 +24,17 @@ export function detailPanelId(prefix: string, id: string): string {
  * Desplazables en horizontal cuando no caben.
  */
 export function DetailTabs<T extends string>({ tabs, activeId, onChange, idPrefix }: DetailTabsProps<T>) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // En móvil no caben todas: la activa se centra en la fila. Se mueve solo la fila (scrollIntoView movería la página).
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = document.getElementById(`${idPrefix}-tab-${activeId}`);
+    if (!list || !tab) return;
+    const offset = tab.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollLeft += offset - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [activeId, idPrefix]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const last = tabs.length - 1;
     const next =
@@ -42,6 +53,7 @@ export function DetailTabs<T extends string>({ tabs, activeId, onChange, idPrefi
 
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label="Secciones de la ficha"
       className="flex gap-6 overflow-x-auto border-b [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto border-white/10 px-4 [scrollbar-width:none] lg:px-16 [&::-webkit-scrollbar]:hidden"

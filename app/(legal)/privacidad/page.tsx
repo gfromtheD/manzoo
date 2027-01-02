@@ -16,7 +16,7 @@ export default function PrivacidadPage() {
         <h1 style={{ fontSize: "clamp(36px, 6vw, 56px)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, margin: 0 }}>
           Política de privacidad
         </h1>
-        <p style={{ marginTop: 16, fontSize: 13, color: "#585858" }}>
+        <p style={{ marginTop: 16, fontSize: 13, color: "#8A8A8A" }}>
           Última actualización: junio de 2026
         </p>
       </div>
@@ -125,7 +125,7 @@ export default function PrivacidadPage() {
 
       {/* Footer */}
       <div style={{ marginTop: 72, paddingTop: 32, borderTop: "1px solid var(--gma-border)", textAlign: "center" }}>
-        <p style={{ fontSize: 13, color: "#585858" }}>
+        <p style={{ fontSize: 13, color: "#8A8A8A" }}>
           También puedes consultar nuestras{" "}
           <Link href="/terminos" style={{ color: "#22B16B", textDecoration: "none", fontWeight: 600 }}>
             Condiciones de uso →

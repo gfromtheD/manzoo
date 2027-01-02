@@ -5,6 +5,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Móvil en horizontal: pantalla muy baja, por debajo del ancho de escritorio. */
+@custom-variant short (@media (max-height: 30rem) and (max-width: 63.99rem));
 
 @theme inline {
   --color-background: var(--background);
